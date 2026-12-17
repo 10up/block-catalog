@@ -39,6 +39,7 @@ class RESTSupport {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_posts' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
 				'args'                => array(
@@ -58,6 +59,7 @@ class RESTSupport {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'index' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
 				'args'                => array(
@@ -77,6 +79,7 @@ class RESTSupport {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_terms' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
 			)
@@ -89,6 +92,7 @@ class RESTSupport {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'delete_index' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
 			)
@@ -153,7 +157,7 @@ class RESTSupport {
 	/**
 	 * Returns the list of post ids to be indexed.
 	 *
-	 * @param \WP_REST_Request $request The request object
+	 * @param \WP_REST_Request $request The request object.
 	 * @return array
 	 */
 	public function get_posts( $request ) {
@@ -203,7 +207,7 @@ class RESTSupport {
 	/**
 	 * Returns the WP Query params used to fetch the posts to index.
 	 *
-	 * @param \WP_REST_Request $request The request object
+	 * @param \WP_REST_Request $request The request object.
 	 * @return array
 	 */
 	public function get_posts_to_index_query( $request ) {
@@ -232,7 +236,7 @@ class RESTSupport {
 	/**
 	 * Indexes the blocks in the specified posts.
 	 *
-	 * @param \WP_REST_Request $request The request object
+	 * @param \WP_REST_Request $request The request object.
 	 * @return bool
 	 */
 	public function index( $request ) {
@@ -271,7 +275,7 @@ class RESTSupport {
 	/**
 	 * Verifies the post type argument matches the supported list.
 	 *
-	 * @param array $post_types The post types list
+	 * @param array $post_types The post types list.
 	 * @return bool
 	 */
 	public function validate_post_types( $post_types ) {
@@ -293,7 +297,7 @@ class RESTSupport {
 	/**
 	 * Validates the specified post ids.
 	 *
-	 * @param array $post_ids The post ids to validate
+	 * @param array $post_ids The post ids to validate.
 	 * @return bool
 	 */
 	public function validate_post_ids( $post_ids ) {

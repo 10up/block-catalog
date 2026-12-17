@@ -1,7 +1,7 @@
 /**
  * Playwright config for the E2E suite.
  *
- * Standalone (the project builds with 10up-toolkit, not @wordpress/scripts)
+ * Standalone (the project builds with 10up-toolkit, not `@wordpress/scripts`)
  * and runs against the test env (.wp-env.test.json, port 8889).
  */
 

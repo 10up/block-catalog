@@ -41,6 +41,7 @@ class ToolsPage {
 			apply_filters( 'block_catalog_tools_page_parent', 'tools.php' ),
 			__( 'Block Catalog', 'block-catalog' ),
 			__( 'Block Catalog', 'block-catalog' ),
+			// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 			\BlockCatalog\Utility\get_required_capability(),
 			$this->slug,
 			array( $this, 'render' )

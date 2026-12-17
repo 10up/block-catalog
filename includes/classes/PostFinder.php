@@ -15,7 +15,7 @@ class PostFinder {
 	/**
 	 * Find posts that have a specific block.
 	 *
-	 * opts can contain:
+	 * The $opts array can contain:
 	 * - post_type: post type to search for.
 	 * - post_status: post status to search for.
 	 * - posts_per_page: maximum number of posts to return.
@@ -71,6 +71,7 @@ class PostFinder {
 		$found_posts = array();
 
 		foreach ( $sites as $blog_id ) {
+			// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only queries and updates posts and terms on each site of the network.
 			switch_to_blog( $blog_id );
 
 			$found_on_site = $this->find( $blocks, $opts );
@@ -137,6 +138,7 @@ class PostFinder {
 		$found_posts = array();
 
 		foreach ( $sites as $blog_id ) {
+			// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only queries and updates posts and terms on each site of the network.
 			switch_to_blog( $blog_id );
 
 			$found_on_site = $this->count( $blocks, $opts );

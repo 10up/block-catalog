@@ -56,6 +56,7 @@ function i18n() {
 	 * @param string $locale The plugin locale
 	 * @param string $slug The plugin slug
 	 */
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, applied as load_plugin_textdomain() does.
 	$locale = apply_filters( 'plugin_locale', get_locale(), 'block-catalog' );
 	load_textdomain( 'block-catalog', WP_LANG_DIR . '/block-catalog/block-catalog-' . $locale . '.mo' );
 	load_plugin_textdomain( 'block-catalog', false, plugin_basename( BLOCK_CATALOG_PLUGIN_PATH ) . '/languages/' );
@@ -76,7 +77,7 @@ function init() {
 /**
  * Updates the block catalog for the specified post.
  *
- * @param int $post_id The post id
+ * @param int $post_id The post id.
  */
 function update_post_block_catalog( $post_id ) {
 	$supported = \BlockCatalog\Utility\get_supported_post_types();
@@ -100,8 +101,9 @@ function update_post_block_catalog( $post_id ) {
  * @return void
  */
 function activate() {
-	// First load the init scripts in case any rewrite functionality is being loaded
+	// First load the init scripts in case any rewrite functionality is being loaded.
 	init();
+	// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.flush_rewrite_rules_flush_rewrite_rules -- Runs once on activation, after the taxonomy is registered.
 	flush_rewrite_rules();
 }
 
@@ -150,8 +152,8 @@ function get_enqueue_contexts() {
 /**
  * Generate an URL to a script, taking into account whether SCRIPT_DEBUG is enabled.
  *
- * @param string $script Script file name (no .js extension)
- * @param string $context Context for the script ('admin', 'frontend', or 'shared')
+ * @param string $script Script file name (no .js extension).
+ * @param string $context Context for the script ('admin', 'frontend', or 'shared').
  *
  * @return string|WP_Error URL
  */
@@ -167,8 +169,8 @@ function script_url( $script, $context ) {
 /**
  * Generate an URL to a stylesheet, taking into account whether SCRIPT_DEBUG is enabled.
  *
- * @param string $stylesheet Stylesheet file name (no .css extension)
- * @param string $context Context for the script ('admin', 'frontend', or 'shared')
+ * @param string $stylesheet Stylesheet file name (no .css extension).
+ * @param string $context Context for the script ('admin', 'frontend', or 'shared').
  *
  * @return string URL
  */

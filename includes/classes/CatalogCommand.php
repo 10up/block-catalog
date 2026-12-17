@@ -7,10 +7,12 @@
 
 namespace BlockCatalog;
 
+// phpcs:disable WordPressVIPMinimum.Classes.RestrictedExtendClasses.wp_cli -- Not a VIP-only plugin; WPCOM_VIP_CLI_Command is not available elsewhere.
 /**
  * The Block Catalog WP CLI allows you to index & find blocks used across a site.
  */
 class CatalogCommand extends \WP_CLI_Command {
+	// phpcs:enable WordPressVIPMinimum.Classes.RestrictedExtendClasses.wp_cli
 
 	/**
 	 * The list of sites obtained from the --network option.
@@ -37,8 +39,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * [--dry-run]
 	 * : Runs catalog without saving changes to the DB.
 	 *
-	 * @param array $args Command args
-	 * @param array $opts Command opts
+	 * @param array $args Command args.
+	 * @param array $opts Command opts.
 	 */
 	public function index( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
@@ -62,6 +64,7 @@ class CatalogCommand extends \WP_CLI_Command {
 			if ( ! empty( $blog_ids ) ) {
 				foreach ( $blog_ids as $blog_id ) {
 					$site = get_blog_details( $blog_id );
+					// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only queries and updates posts and terms on each site of the network.
 					switch_to_blog( $blog_id );
 
 					\WP_CLI::log( "Indexing Block Catalog for site[{$site->blog_id}]: " . $site->domain . $site->path );
@@ -84,8 +87,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * : Deletes the catalog for all sites on a multisite install.
 	 *
 	 * @subcommand delete-index
-	 * @param array $args Command args
-	 * @param array $opts Command opts
+	 * @param array $args Command args.
+	 * @param array $opts Command opts.
 	 */
 	public function delete_index( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
@@ -96,6 +99,7 @@ class CatalogCommand extends \WP_CLI_Command {
 		if ( ! empty( $network ) ) {
 			foreach ( $network as $blog_id ) {
 				$site = get_blog_details( $blog_id );
+				// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only queries and updates posts and terms on each site of the network.
 				switch_to_blog( $blog_id );
 
 				\WP_CLI::log( "Deleting Block Catalog for site[{$site->blog_id}]: " . $site->domain . $site->path );
@@ -145,8 +149,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * : Runs the command for all sites on a multisite install. Defaults to all
 	 * public sites. Also accepts a comma delimited list of site ids.
 	 *
-	 * @param array $args Command args
-	 * @param array $opts Command opts
+	 * @param array $args Command args.
+	 * @param array $opts Command opts.
 	 */
 	public function find( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
@@ -180,8 +184,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * : The post id to lookup blocks for.
 	 *
 	 * @subcommand post-blocks
-	 * @param array $args Command args
-	 * @param array $opts Command opts
+	 * @param array $args Command args.
+	 * @param array $opts Command opts.
 	 */
 	public function list_post_blocks( $args = array(), $opts = array() ) {
 		if ( empty( $args ) ) {
@@ -262,7 +266,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Returns the list of post ids to migrate.
 	 *
-	 * @param array $opts Optional opts
+	 * @param array $opts Optional opts.
 	 * @return array
 	 */
 	private function get_posts_to_catalog( $opts = array() ) {
@@ -278,7 +282,7 @@ class CatalogCommand extends \WP_CLI_Command {
 			'post_type'      => \BlockCatalog\Utility\get_supported_post_types(),
 			'post_status'    => 'any',
 			'fields'         => 'ids',
-			'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPageNoUnlimited.posts_per_page_posts_per_page
+			'posts_per_page' => -1, // phpcs:ignore WordPressVIPMinimum.Performance.NoPaging.posts_per_page_posts_per_page -- CLI only, and fields is ids.
 		);
 
 		$query = new \WP_Query( $query_params );
@@ -294,7 +298,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Returns the --network option, and a default value if not set.
 	 *
-	 * @param array $opts Optional opts
+	 * @param array $opts Optional opts.
 	 * @return string|array
 	 */
 	private function get_network_option( $opts ) {
@@ -316,7 +320,7 @@ class CatalogCommand extends \WP_CLI_Command {
 
 		$network = \WP_CLI\Utils\get_flag_value( $opts, 'network', 'public' );
 
-		// assume networks with commas are ids
+		// assume networks with commas are ids.
 		if ( is_string( $network ) && false !== strpos( $network, ',' ) ) {
 			$network = explode( ',', $network );
 		}
@@ -330,7 +334,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * Validates if the --network option can be used on the current install, and
 	 * throws an error if not.
 	 *
-	 * @param array $opts Optional opts
+	 * @param array $opts Optional opts.
 	 * @return bool
 	 */
 	private function check_network_option( $opts ) {
@@ -358,7 +362,7 @@ class CatalogCommand extends \WP_CLI_Command {
 		if ( is_string( $network ) && in_array( $network, $accepted, true ) ) {
 			$query_params[ $network ] = 1;
 		} elseif ( is_array( $network ) && ! empty( $network ) && is_numeric( $network[0] ) ) {
-			// list of site ids
+			// list of site ids.
 			$query_params['site__in'] = $network;
 		} else {
 			$query_params['site__in'] = array();
@@ -373,8 +377,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Indexes the block catalog for the current site.
 	 *
-	 * @param array $args Command args
-	 * @param array $opts Command opts
+	 * @param array $args Command args.
+	 * @param array $opts Command opts.
 	 */
 	private function index_site( $args = array(), $opts = array() ) {
 		$dry_run = ! empty( $opts['dry-run'] );
@@ -392,7 +396,7 @@ class CatalogCommand extends \WP_CLI_Command {
 
 		$total = count( $post_ids );
 
-		// translators: %d is number of posts found
+		// translators: %d is number of posts found.
 		$message      = sprintf( __( 'Cataloging %d Posts ...', 'block-catalog' ), $total );
 		$progress_bar = \WP_CLI\Utils\make_progress_bar( $message, $total );
 		$updated      = 0;
@@ -421,15 +425,15 @@ class CatalogCommand extends \WP_CLI_Command {
 		$progress_bar->finish();
 
 		if ( ! empty( $updated ) ) {
-			// translators: %1$d is the number of blocks updated, %2$d is the total posts
+			// translators: %1$d is the number of blocks updated, %2$d is the total posts.
 			\WP_CLI::success( sprintf( __( 'Block Catalog updated for %1$d block(s) across %2$d post(s).', 'block-catalog' ), $updated, $total ) );
 		} else {
-			// translators: %d is the total posts
+			// translators: %d is the total posts.
 			\WP_CLI::warning( sprintf( __( 'No updates were made across %d post(s).', 'block-catalog' ), $total ) );
 		}
 
 		if ( ! empty( $errors ) ) {
-			// translators: %d is the total posts
+			// translators: %d is the total posts.
 			\WP_CLI::warning( sprintf( __( 'Failed to catalog %d post(s).', 'block-catalog' ), $errors ) );
 		}
 	}
@@ -437,7 +441,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Returns a bool depending on if the --count option is set.
 	 *
-	 * @param array $opts Command opts
+	 * @param array $opts Command opts.
 	 * @return bool
 	 */
 	private function get_count_option( $opts ) {
@@ -486,7 +490,7 @@ class CatalogCommand extends \WP_CLI_Command {
 		}
 
 		if ( ! empty( $result ) ) {
-			// translators: %d is the number of posts found
+			// translators: %d is the number of posts found.
 			\WP_CLI::success( sprintf( __( 'Found %d post(s)', 'block-catalog' ), $result ) );
 		} else {
 			\WP_CLI::warning( __( 'No posts found.', 'block-catalog' ) );
@@ -528,7 +532,7 @@ class CatalogCommand extends \WP_CLI_Command {
 			} else {
 				$posts = $result_item['posts'];
 
-				// don't output sites with no posts
+				// don't output sites with no posts.
 				if ( empty( $posts ) ) {
 					continue;
 				}

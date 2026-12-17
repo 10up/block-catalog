@@ -33,7 +33,7 @@ class CatalogExporter {
 
 		$terms = $this->get_block_catalog_terms();
 
-		// check for WP_Error
+		// check for WP_Error.
 		if ( is_wp_error( $terms ) ) {
 			return array(
 				'success' => false,
@@ -52,7 +52,7 @@ class CatalogExporter {
 
 		$this->put_csv( array( 'block_name', 'block_slug', 'post_id', 'post_type', 'post_title', 'permalink', 'status' ) );
 
-		// when running in WP CLI mode, there is a progress bar
+		// when running in WP CLI mode, there is a progress bar.
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			$progress         = \WP_CLI\Utils\make_progress_bar( "Exporting catalog usage for $total_posts posts ...", $total_posts );
 			$opts['progress'] = $progress;
@@ -106,7 +106,7 @@ class CatalogExporter {
 
 		foreach ( $terms as $term ) {
 			$query_args           = $this->get_query_args( $term->slug, $opts );
-			$query_args['fields'] = 'ids'; // Only retrieve post IDs
+			$query_args['fields'] = 'ids'; // Only retrieve post IDs.
 			$query                = new \WP_Query( $query_args );
 			$total               += $query->post_count;
 		}
@@ -262,17 +262,17 @@ class CatalogExporter {
 		$ignore_parent = isset( $opts['ignore_parent'] ) ? $opts['ignore_parent'] : true;
 		$ignore_parent = filter_var( $ignore_parent, FILTER_VALIDATE_BOOLEAN );
 
-		// if don't ignore top level terms, no need to check further
+		// if don't ignore top level terms, no need to check further.
 		if ( ! $ignore_parent ) {
 			return true;
 		}
 
-		// if the term is a top-level term, ignore it
+		// if the term is a top-level term, ignore it.
 		if ( 0 === $term->parent ) {
 			return false;
 		}
 
-		// if the term is not a top-level term, export it
+		// if the term is not a top-level term, export it.
 		return true;
 	}
 }
