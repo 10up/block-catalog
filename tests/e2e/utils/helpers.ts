@@ -23,11 +23,11 @@ export const PARAGRAPH_CONTENT =
  *
  * @param requestUtils Logged-in request utils.
  */
-export async function deleteCatalog(requestUtils: RequestUtils) {
-	await requestUtils.rest({
+export async function deleteCatalog( requestUtils: RequestUtils ) {
+	await requestUtils.rest( {
 		method: 'POST',
 		path: '/block-catalog/v1/delete-index',
-	});
+	} );
 }
 
 /**
@@ -37,13 +37,13 @@ export async function deleteCatalog(requestUtils: RequestUtils) {
  */
 export async function getCatalogTermNames(
 	requestUtils: RequestUtils
-): Promise<string[]> {
-	const { terms } = await requestUtils.rest<{
+): Promise< string[] > {
+	const { terms } = await requestUtils.rest< {
 		terms: { name: string }[];
-	}>({
+	} >( {
 		method: 'POST',
 		path: '/block-catalog/v1/terms',
-	});
+	} );
 
-	return terms.map((term) => term.name);
+	return terms.map( ( term ) => term.name );
 }

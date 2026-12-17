@@ -11,19 +11,19 @@
 import path from 'path';
 import { defineConfig, devices } from '@playwright/test';
 
-process.env.WP_ARTIFACTS_PATH ??= path.join(process.cwd(), 'artifacts');
+process.env.WP_ARTIFACTS_PATH ??= path.join( process.cwd(), 'artifacts' );
 process.env.STORAGE_STATE_PATH ??= path.join(
 	process.env.WP_ARTIFACTS_PATH,
 	'storage-states/admin.json'
 );
 const baseURL = process.env.WP_BASE_URL || 'http://localhost:8889';
 
-export default defineConfig({
+export default defineConfig( {
 	testDir: './specs',
-	outputDir: path.join(process.env.WP_ARTIFACTS_PATH, 'test-results'),
+	outputDir: path.join( process.env.WP_ARTIFACTS_PATH, 'test-results' ),
 	globalSetup: './config/global-setup.ts',
-	reporter: process.env.CI ? [['github']] : [['list']],
-	forbidOnly: !!process.env.CI,
+	reporter: process.env.CI ? [ [ 'github' ] ] : [ [ 'list' ] ],
+	forbidOnly: !! process.env.CI,
 	retries: process.env.CI ? 2 : 0,
 	// Specs share one WordPress site, so they can't run in parallel.
 	workers: 1,
@@ -49,7 +49,7 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
-			use: { ...devices['Desktop Chrome'] },
+			use: { ...devices[ 'Desktop Chrome' ] },
 		},
 	],
-});
+} );
