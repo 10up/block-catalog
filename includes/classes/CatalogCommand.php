@@ -17,7 +17,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * The list of sites obtained from the --network option.
 	 *
-	 * @var array
+	 * @var int[]
 	 */
 	public $network;
 
@@ -39,8 +39,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * [--dry-run]
 	 * : Runs catalog without saving changes to the DB.
 	 *
-	 * @param array $args Command args.
-	 * @param array $opts Command opts.
+	 * @param string[]             $args Command args.
+	 * @param array<string, mixed> $opts Command opts.
+	 * @return void
 	 */
 	public function index( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
@@ -61,18 +62,16 @@ class CatalogCommand extends \WP_CLI_Command {
 				\WP_CLI::warning( __( 'Running in Dry Run Mode, changes will not be saved ...', 'block-catalog' ) );
 			}
 
-			if ( ! empty( $blog_ids ) ) {
-				foreach ( $blog_ids as $blog_id ) {
-					$site = get_blog_details( $blog_id );
-					// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only queries and updates posts and terms on each site of the network.
-					switch_to_blog( $blog_id );
+			foreach ( $blog_ids as $blog_id ) {
+				$site = get_blog_details( $blog_id );
+				// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only queries and updates posts and terms on each site of the network.
+				switch_to_blog( $blog_id );
 
-					\WP_CLI::log( "Indexing Block Catalog for site[{$site->blog_id}]: " . $site->domain . $site->path );
-					$this->index_site( $args, $opts );
+				\WP_CLI::log( "Indexing Block Catalog for site[{$site->blog_id}]: " . $site->domain . $site->path );
+				$this->index_site( $args, $opts );
 
-					restore_current_blog();
-					\WP_CLI::line();
-				}
+				restore_current_blog();
+				\WP_CLI::line();
 			}
 		}
 
@@ -87,8 +86,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * : Deletes the catalog for all sites on a multisite install.
 	 *
 	 * @subcommand delete-index
-	 * @param array $args Command args.
-	 * @param array $opts Command opts.
+	 * @param string[]             $args Command args.
+	 * @param array<string, mixed> $opts Command opts.
+	 * @return void
 	 */
 	public function delete_index( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
@@ -149,8 +149,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * : Runs the command for all sites on a multisite install. Defaults to all
 	 * public sites. Also accepts a comma delimited list of site ids.
 	 *
-	 * @param array $args Command args.
-	 * @param array $opts Command opts.
+	 * @param string[]             $args Command args.
+	 * @param array<string, mixed> $opts Command opts.
+	 * @return void
 	 */
 	public function find( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
@@ -184,8 +185,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * : The post id to lookup blocks for.
 	 *
 	 * @subcommand post-blocks
-	 * @param array $args Command args.
-	 * @param array $opts Command opts.
+	 * @param string[]             $args Command args.
+	 * @param array<string, mixed> $opts Command opts.
+	 * @return void
 	 */
 	public function list_post_blocks( $args = array(), $opts = array() ) {
 		if ( empty( $args ) ) {
@@ -239,8 +241,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	 *
 	 * @when after_wp_load
 	 *
-	 * @param array $args Positional arguments.
-	 * @param array $opts Optional arguments.
+	 * @param string[]             $args Positional arguments.
+	 * @param array<string, mixed> $opts Optional arguments.
+	 * @return void
 	 */
 	public function export( $args = array(), $opts = array() ) {
 		$output          = isset( $opts['output'] ) ? $opts['output'] : '/tmp/block-catalog.csv';
@@ -266,8 +269,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Returns the list of post ids to migrate.
 	 *
-	 * @param array $opts Optional opts.
-	 * @return array
+	 * @param array<string, mixed> $opts Optional opts.
+	 * @return int[]
 	 */
 	private function get_posts_to_catalog( $opts = array() ) {
 		if ( isset( $opts['only'] ) ) {
@@ -298,8 +301,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Returns the --network option, and a default value if not set.
 	 *
-	 * @param array $opts Optional opts.
-	 * @return string|array
+	 * @param array<string, mixed> $opts Optional opts.
+	 * @return string|int[]
 	 */
 	private function get_network_option( $opts ) {
 		if ( ! is_multisite() ) {
@@ -334,13 +337,12 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * Validates if the --network option can be used on the current install, and
 	 * throws an error if not.
 	 *
-	 * @param array $opts Optional opts.
+	 * @param array<string, mixed> $opts Optional opts.
 	 * @return bool
 	 */
 	private function check_network_option( $opts ) {
 		if ( ! is_multisite() && isset( $opts['network'] ) ) {
 			\WP_CLI::error( __( 'The --network option can only be used on multisite installs.', 'block-catalog' ) );
-			return false;
 		}
 
 		return true;
@@ -349,8 +351,8 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Returns the site ids from the --network option.
 	 *
-	 * @param string|array $network The network option value.
-	 * @return array
+	 * @param string|string[] $network The network option value.
+	 * @return int[]
 	 */
 	private function get_site_ids_from_network( $network ) {
 		$query_params = array(
@@ -377,8 +379,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Indexes the block catalog for the current site.
 	 *
-	 * @param array $args Command args.
-	 * @param array $opts Command opts.
+	 * @param string[]             $args Command args.
+	 * @param array<string, mixed> $opts Command opts.
+	 * @return void
 	 */
 	private function index_site( $args = array(), $opts = array() ) {
 		$dry_run = ! empty( $opts['dry-run'] );
@@ -441,7 +444,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Returns a bool depending on if the --count option is set.
 	 *
-	 * @param array $opts Command opts.
+	 * @param array<string, mixed> $opts Command opts.
 	 * @return bool
 	 */
 	private function get_count_option( $opts ) {
@@ -452,9 +455,10 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * Counts the number of posts across the network that match the queried terms using the
 	 * PostFinder object.
 	 *
-	 * @param array $sites Sites to query.
-	 * @param array $args Blocks to query.
-	 * @param array $opts Optional arguments.
+	 * @param int[]                $sites Sites to query.
+	 * @param string[]             $args Blocks to query.
+	 * @param array<string, mixed> $opts Optional arguments.
+	 * @return void
 	 */
 	private function count_on_network( $sites = array(), $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {
@@ -474,8 +478,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * Counts the number of posts that match the queried terms using the
 	 * PostFinder object.
 	 *
-	 * @param array $args Blocks to query.
-	 * @param array $opts Optional arguments.
+	 * @param string[]             $args Blocks to query.
+	 * @param array<string, mixed> $opts Optional arguments.
+	 * @return void
 	 */
 	private function count_on_site( $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {
@@ -500,9 +505,10 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Find posts across the network that match the queried terms using the PostFinder.
 	 *
-	 * @param array $sites Sites to query.
-	 * @param array $args Blocks to query.
-	 * @param array $opts Optional arguments.
+	 * @param int[]                $sites Sites to query.
+	 * @param string[]             $args Blocks to query.
+	 * @param array<string, mixed> $opts Optional arguments.
+	 * @return void
 	 */
 	private function find_on_network( $sites = array(), $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {
@@ -564,8 +570,9 @@ class CatalogCommand extends \WP_CLI_Command {
 	/**
 	 * Find posts that match the queried terms using the PostFinder on the current site.
 	 *
-	 * @param array $args Blocks to query.
-	 * @param array $opts Optional arguments.
+	 * @param string[]             $args Blocks to query.
+	 * @param array<string, mixed> $opts Optional arguments.
+	 * @return void
 	 */
 	private function find_on_site( $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {

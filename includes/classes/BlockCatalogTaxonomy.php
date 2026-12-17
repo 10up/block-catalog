@@ -71,7 +71,7 @@ class BlockCatalogTaxonomy {
 	/**
 	 * Get the options for the taxonomy.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_options() {
 		$options = array(
@@ -99,7 +99,7 @@ class BlockCatalogTaxonomy {
 	/**
 	 * Get the labels for the taxonomy.
 	 *
-	 * @return array
+	 * @return array<string, string>
 	 */
 	public function get_labels() {
 		$plural_label   = $this->get_plural_label();
@@ -130,6 +130,8 @@ class BlockCatalogTaxonomy {
 
 	/**
 	 * Outputs the Block catalog post listing dropdown
+	 *
+	 * @return void
 	 */
 	public function render_block_catalog_filter() {
 		global $typenow;

@@ -78,6 +78,7 @@ function init() {
  * Updates the block catalog for the specified post.
  *
  * @param int $post_id The post id.
+ * @return void
  */
 function update_post_block_catalog( $post_id ) {
 	$supported = \BlockCatalog\Utility\get_supported_post_types();
@@ -109,6 +110,8 @@ function activate() {
 
 /**
  * Displays a notice message if not indexed.
+ *
+ * @return void
  */
 function render_index_notice() {
 	$notice_shown = filter_var( get_option( 'block_catalog_notice_shown' ), FILTER_VALIDATE_BOOLEAN );
@@ -143,7 +146,7 @@ function deactivate() {
 /**
  * The list of knows contexts for enqueuing scripts/styles.
  *
- * @return array
+ * @return string[]
  */
 function get_enqueue_contexts() {
 	return array( 'admin' );
@@ -172,7 +175,7 @@ function script_url( $script, $context ) {
  * @param string $stylesheet Stylesheet file name (no .css extension).
  * @param string $context Context for the script ('admin', 'frontend', or 'shared').
  *
- * @return string URL
+ * @return string|WP_Error URL
  */
 function style_url( $stylesheet, $context ) {
 

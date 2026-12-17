@@ -14,6 +14,8 @@ class RESTSupport {
 
 	/**
 	 * Registers with WordPress REST api.
+	 *
+	 * @return void
 	 */
 	public function register() {
 		add_action( 'rest_api_init', array( $this, 'register_endpoints' ) );
@@ -30,6 +32,8 @@ class RESTSupport {
 
 	/**
 	 * Registes the REST endpoint with WP.
+	 *
+	 * @return void
 	 */
 	public function register_endpoints() {
 		register_rest_route(
@@ -102,7 +106,7 @@ class RESTSupport {
 	/**
 	 * Returns the list of block catalog terms
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_terms() {
 		$term_opts = array(
@@ -133,7 +137,7 @@ class RESTSupport {
 	/**
 	 * Deletes the Block catalog index.
 	 *
-	 * @return array
+	 * @return array<string, int>
 	 */
 	public function delete_index() {
 		\BlockCatalog\Utility\start_bulk_operation();
@@ -158,7 +162,7 @@ class RESTSupport {
 	 * Returns the list of post ids to be indexed.
 	 *
 	 * @param \WP_REST_Request $request The request object.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_posts( $request ) {
 		\BlockCatalog\Utility\start_bulk_operation();
@@ -208,7 +212,7 @@ class RESTSupport {
 	 * Returns the WP Query params used to fetch the posts to index.
 	 *
 	 * @param \WP_REST_Request $request The request object.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_posts_to_index_query( $request ) {
 		$post_types = $request->get_param( 'post_types' );
@@ -237,7 +241,7 @@ class RESTSupport {
 	 * Indexes the blocks in the specified posts.
 	 *
 	 * @param \WP_REST_Request $request The request object.
-	 * @return bool
+	 * @return array<string, int> The updated and errors counts.
 	 */
 	public function index( $request ) {
 		\BlockCatalog\Utility\start_bulk_operation();
@@ -275,7 +279,7 @@ class RESTSupport {
 	/**
 	 * Verifies the post type argument matches the supported list.
 	 *
-	 * @param array $post_types The post types list.
+	 * @param string[] $post_types The post types list.
 	 * @return bool
 	 */
 	public function validate_post_types( $post_types ) {
@@ -297,7 +301,7 @@ class RESTSupport {
 	/**
 	 * Validates the specified post ids.
 	 *
-	 * @param array $post_ids The post ids to validate.
+	 * @param int[] $post_ids The post ids to validate.
 	 * @return bool
 	 */
 	public function validate_post_ids( $post_ids ) {

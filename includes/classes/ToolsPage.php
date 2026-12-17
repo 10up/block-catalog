@@ -21,6 +21,8 @@ class ToolsPage {
 
 	/**
 	 * Registers the menu with WP.
+	 *
+	 * @return void
 	 */
 	public function register() {
 		add_action( 'admin_menu', array( $this, 'register_page' ) );
@@ -29,6 +31,8 @@ class ToolsPage {
 
 	/**
 	 * Adds tools submenu page.
+	 *
+	 * @return void
 	 */
 	public function register_page() {
 		add_submenu_page(
@@ -50,6 +54,8 @@ class ToolsPage {
 
 	/**
 	 * Outputs the menu page contents.
+	 *
+	 * @return void
 	 */
 	public function render() {
 		$post_types = \BlockCatalog\Utility\get_supported_post_types();
@@ -135,7 +141,7 @@ class ToolsPage {
 	/**
 	 * Returns the settings to send to the tools page.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_settings() {
 		return array(
@@ -166,8 +172,8 @@ class ToolsPage {
 	/**
 	 * Add the action links to the plugin page.
 	 *
-	 * @param array $links The Action links for the plugin.
-	 * @return array Modified action links to include custom link.
+	 * @param array<int|string, string> $links The Action links for the plugin.
+	 * @return array<int|string, string> Modified action links to include custom link.
 	 */
 	public function filter_plugin_action_links( $links ) {
 

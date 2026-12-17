@@ -18,7 +18,7 @@ namespace BlockCatalog\Utility;
  *
  * @param string $slug Asset slug as defined in build/webpack configuration.
  * @param string $attribute Optional attribute to get. Can be version or dependencies.
- * @return string|array
+ * @return string|array<string, mixed>|null
  */
 function get_asset_info( $slug, $attribute = null ) {
 	if ( file_exists( BLOCK_CATALOG_PLUGIN_PATH . 'dist/js/' . $slug . '.asset.php' ) ) {
@@ -40,6 +40,7 @@ function get_asset_info( $slug, $attribute = null ) {
  * Start bulk operation global updates.
  *
  * @props VIP
+ * @return void
  */
 function start_bulk_operation() {
 	// Do not send notification when post is updated to 'published'.
@@ -67,6 +68,7 @@ function start_bulk_operation() {
  * Stop bulk operation global updates
  *
  * @props VIP
+ * @return void
  */
 function stop_bulk_operation() {
 	wp_defer_term_counting( false );
@@ -76,6 +78,7 @@ function stop_bulk_operation() {
  * Clear object caches to avoid oom errors
  *
  * @props VIP
+ * @return void
  */
 function clear_caches() {
 	global $wpdb;
@@ -95,7 +98,7 @@ function clear_caches() {
 /**
  * Returns the list of post types supported by the BlockCatalog plugin
  *
- * @return array
+ * @return string[]
  */
 function get_supported_post_types() {
 	$post_types = get_post_types(

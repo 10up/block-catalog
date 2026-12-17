@@ -15,16 +15,16 @@ class CatalogExporter {
 	/**
 	 * Buffer for CSV rows.
 	 *
-	 * @var array
+	 * @var array<int, array<int, mixed>>
 	 */
 	private $csv_buffer = array();
 
 	/**
 	 * Exports the posts associated with the 'block_catalog' taxonomy to a CSV file.
 	 *
-	 * @param string $output The path to the output CSV file.
-	 * @param array  $opts Options for the export, including 'post_type' and 'posts_per_block'.
-	 * @return array|WP_Error Summary of the operation, or WP_Error on failure.
+	 * @param string               $output The path to the output CSV file.
+	 * @param array<string, mixed> $opts Options for the export, including 'post_type' and 'posts_per_block'.
+	 * @return array<string, mixed>|\WP_Error Summary of the operation, or WP_Error on failure.
 	 */
 	public function export( $output, $opts ) {
 		if ( ! $this->is_output_writable( dirname( $output ) ) ) {
@@ -83,7 +83,7 @@ class CatalogExporter {
 	/**
 	 * Retrieves all terms associated with the 'block_catalog' taxonomy.
 	 *
-	 * @return array List of WP_Term objects.
+	 * @return \WP_Term[] List of WP_Term objects.
 	 */
 	private function get_block_catalog_terms() {
 		return get_terms(
@@ -97,8 +97,8 @@ class CatalogExporter {
 	/**
 	 * Gets the total number of posts associated with the given terms.
 	 *
-	 * @param array $terms List of WP_Term objects.
-	 * @param array $opts Options for the query.
+	 * @param \WP_Term[]           $terms List of WP_Term objects.
+	 * @param array<string, mixed> $opts Options for the query.
 	 * @return int Total post count.
 	 */
 	private function get_total_posts( $terms, $opts ) {
@@ -116,8 +116,9 @@ class CatalogExporter {
 	/**
 	 * Exports the posts associated with a specific term to the CSV file.
 	 *
-	 * @param WP_Term $term The term to export.
-	 * @param array   $opts Options for the export.
+	 * @param \WP_Term             $term The term to export.
+	 * @param array<string, mixed> $opts Options for the export.
+	 * @return void
 	 */
 	private function export_term( $term, $opts ) {
 		$query_args = $this->get_query_args( $term->slug, $opts );
@@ -154,9 +155,9 @@ class CatalogExporter {
 	/**
 	 * Constructs the query arguments for retrieving posts associated with a term slug.
 	 *
-	 * @param string $term_slug The slug of the term.
-	 * @param array  $opts Options for the query.
-	 * @return array Query arguments.
+	 * @param string               $term_slug The slug of the term.
+	 * @param array<string, mixed> $opts Options for the query.
+	 * @return array<string, mixed> Query arguments.
 	 */
 	private function get_query_args( $term_slug, $opts ) {
 		return array(
@@ -202,7 +203,8 @@ class CatalogExporter {
 	/**
 	 * Add a row to the CSV file buffer.
 	 *
-	 * @param array $row The row to write.
+	 * @param array<int, mixed> $row The row to write.
+	 * @return void
 	 */
 	private function put_csv( $row ) {
 		$this->csv_buffer[] = $row;
@@ -254,8 +256,8 @@ class CatalogExporter {
 	/**
 	 * Checks if a term can be exported. Ignores top-level terms by default.
 	 *
-	 * @param WP_Term $term The term to check.
-	 * @param array   $opts Options for the export.
+	 * @param \WP_Term             $term The term to check.
+	 * @param array<string, mixed> $opts Options for the export.
 	 * @return bool True if the term can be exported, false otherwise.
 	 */
 	private function can_export_term( $term, $opts ) {

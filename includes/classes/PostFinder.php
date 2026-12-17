@@ -21,9 +21,9 @@ class PostFinder {
 	 * - posts_per_page: maximum number of posts to return.
 	 * - operator: query operator to use in the search.
 	 *
-	 * @param array $blocks Blocks to search for.
-	 * @param array $opts Options for the search.
-	 * @return array
+	 * @param string[]             $blocks Blocks to search for.
+	 * @param array<string, mixed> $opts Options for the search.
+	 * @return array<mixed>|\WP_Error
 	 */
 	public function find( $blocks, $opts = array() ) {
 		if ( ! $this->is_indexed() ) {
@@ -62,10 +62,10 @@ class PostFinder {
 	/**
 	 * Find posts that have a specific block on a multisite network.
 	 *
-	 * @param array $sites Sites to search.
-	 * @param array $blocks Blocks to search for.
-	 * @param array $opts Options for the search.
-	 * @return array
+	 * @param int[]                $sites Sites to search.
+	 * @param string[]             $blocks Blocks to search for.
+	 * @param array<string, mixed> $opts Options for the search.
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function find_on_network( $sites = array(), $blocks = array(), $opts = array() ) {
 		$found_posts = array();
@@ -97,8 +97,8 @@ class PostFinder {
 	/**
 	 * Count posts that have a specific block.
 	 *
-	 * @param array $blocks Blocks to search for.
-	 * @param array $opts Options for the search.
+	 * @param string[]             $blocks Blocks to search for.
+	 * @param array<string, mixed> $opts Options for the search.
 	 * @return int Total number of posts.
 	 */
 	public function count( $blocks = array(), $opts = array() ) {
@@ -129,10 +129,10 @@ class PostFinder {
 	/**
 	 * Count posts that have a specific block on a multisite network.
 	 *
-	 * @param array $sites Sites to search.
-	 * @param array $blocks Blocks to search for.
-	 * @param array $opts Options for the search.
-	 * @return int Total number of posts.
+	 * @param int[]                $sites Sites to search.
+	 * @param string[]             $blocks Blocks to search for.
+	 * @param array<string, mixed> $opts Options for the search.
+	 * @return array<int, array<string, mixed>> The blog_id, blog_url and count of each site.
 	 */
 	public function count_on_network( $sites = array(), $blocks = array(), $opts = array() ) {
 		$found_posts = array();
@@ -157,8 +157,8 @@ class PostFinder {
 	/**
 	 * Converts the search query terms like 'core/block' into slugs like 'core-block'.
 	 *
-	 * @param array $args Query terms.
-	 * @return array
+	 * @param string[] $args Query terms.
+	 * @return string[]
 	 */
 	public function get_tax_query_terms( $args = array() ) {
 		$slugs = array();
@@ -170,10 +170,9 @@ class PostFinder {
 			/**
 			 * Filters the slug term for a block query.
 			 *
-			 * @param string|false $slug      The slug for the block.
-			 * @param string       $arg       The original argument.
-			 * @param WP_Term|false $slug_term The term for the slug.
-			 * @return string|false
+			 * @param \WP_Term|false $slug_term The term for the slug, or false if there is none.
+			 * @param string        $arg       The original argument.
+			 * @return mixed False to leave the block out of the query.
 			 */
 			$slug_term = apply_filters( 'block_catalog_block_query_slug', $slug_term, $arg );
 
@@ -182,7 +181,6 @@ class PostFinder {
 			}
 		}
 
-		$slugs = array_values( $slugs );
 		$slugs = array_unique( $slugs );
 
 		return $slugs;
