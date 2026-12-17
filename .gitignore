@@ -1,47 +1,24 @@
-node_modules
-bower_components
-release
-vendor
-phpunit.xml
-.idea
-uploads
-upgrade
-cache
-.phpunit.result.cache
+# Dependencies
+/node_modules/
+/vendor/
 
-# Project Files
-dist
-backstop_data
+# Build output
+/dist/
 
-# Editors
-*.esproj
-*.tmproj
-*.tmproject
-tmtags
-.*.sw[a-z]
-*.un~
-Session.vim
-*.swp
-.vscode
+# Release packages
+/release/
+/block-catalog.zip
 
-# Mac OSX
-.DS_Store
-._*
-.Spotlight-V100
-.Trashes
-
-# Windows
-Thumbs.db
-Desktop.ini
-/debug.log
-
-releases
-
-# Tests
-/artifacts
-tests/.phpunit.result.cache
-/release
-.wp-env.test.override.json
-
+# Test output
+/artifacts/
 /tests/_output/*
 !/tests/_output/.gitkeep
+.phpunit.result.cache
+
+# Local overrides
+.wp-env.override.json
+.wp-env.test.override.json
+phpunit.xml
+
+# OS files
+.DS_Store
