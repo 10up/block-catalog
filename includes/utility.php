@@ -97,16 +97,16 @@ function clear_caches() {
  */
 function get_supported_post_types() {
 	$post_types = get_post_types(
-		[
+		array(
 			'show_in_rest' => true,
 			'_builtin'     => false,
-		]
+		)
 	);
 
 	/**
 	 * List of other misc post types that don't need indexing.
 	 */
-	$excluded_post_types = [
+	$excluded_post_types = array(
 		// Core
 		'wp_navigation',
 
@@ -117,10 +117,10 @@ function get_supported_post_types() {
 
 		// Distributor
 		'dt_subscription',
-	];
+	);
 
 	$post_types = array_diff( $post_types, $excluded_post_types );
-	$post_types = array_merge( $post_types, [ 'post', 'page' ] );
+	$post_types = array_merge( $post_types, array( 'post', 'page' ) );
 
 	/**
 	 * Filters the post types supported by the block catalog plugin.

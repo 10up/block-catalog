@@ -40,7 +40,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Command args
 	 * @param array $opts Command opts
 	 */
-	public function index( $args = [], $opts = [] ) {
+	public function index( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
 
 		\BlockCatalog\Utility\start_bulk_operation();
@@ -87,7 +87,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Command args
 	 * @param array $opts Command opts
 	 */
-	public function delete_index( $args = [], $opts = [] ) {
+	public function delete_index( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
 
 		$builder = new CatalogBuilder();
@@ -148,7 +148,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Command args
 	 * @param array $opts Command opts
 	 */
-	public function find( $args = [], $opts = [] ) {
+	public function find( $args = array(), $opts = array() ) {
 		$this->check_network_option( $opts );
 
 		if ( empty( $args ) ) {
@@ -183,7 +183,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Command args
 	 * @param array $opts Command opts
 	 */
-	public function list_post_blocks( $args = [], $opts = [] ) {
+	public function list_post_blocks( $args = array(), $opts = array() ) {
 		if ( empty( $args ) ) {
 			\WP_CLI::error( __( 'Please enter a valid post_id', 'block-catalog' ) );
 		}
@@ -201,15 +201,15 @@ class CatalogCommand extends \WP_CLI_Command {
 
 		$block_items = array_map(
 			function ( $term ) {
-				return [
+				return array(
 					'Block' => $term->name,
 					'ID'    => $term->term_id,
-				];
+				);
 			},
 			$blocks
 		);
 
-		\WP_CLI\Utils\format_items( 'table', $block_items, [ 'ID', 'Block' ] );
+		\WP_CLI\Utils\format_items( 'table', $block_items, array( 'ID', 'Block' ) );
 	}
 
 	/**
@@ -238,7 +238,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Positional arguments.
 	 * @param array $opts Optional arguments.
 	 */
-	public function export( $args = [], $opts = [] ) {
+	public function export( $args = array(), $opts = array() ) {
 		$output          = isset( $opts['output'] ) ? $opts['output'] : '/tmp/block-catalog.csv';
 		$post_types      = isset( $opts['post_type'] ) ? explode( ',', $opts['post_type'] ) : array();
 		$posts_per_block = isset( $opts['posts_per_block'] ) ? intval( $opts['posts_per_block'] ) : -1;
@@ -265,7 +265,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $opts Optional opts
 	 * @return array
 	 */
-	private function get_posts_to_catalog( $opts = [] ) {
+	private function get_posts_to_catalog( $opts = array() ) {
 		if ( isset( $opts['only'] ) ) {
 			$only = explode( ',', $opts['only'] );
 			$only = array_map( 'intval', $only );
@@ -274,12 +274,12 @@ class CatalogCommand extends \WP_CLI_Command {
 			return $only;
 		}
 
-		$query_params = [
+		$query_params = array(
 			'post_type'      => \BlockCatalog\Utility\get_supported_post_types(),
 			'post_status'    => 'any',
 			'fields'         => 'ids',
 			'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPageNoUnlimited.posts_per_page_posts_per_page
-		];
+		);
 
 		$query = new \WP_Query( $query_params );
 		$posts = $query->posts;
@@ -349,11 +349,11 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @return array
 	 */
 	private function get_site_ids_from_network( $network ) {
-		$query_params = [
+		$query_params = array(
 			'fields' => 'ids',
-		];
+		);
 
-		$accepted = [ 'public', 'archived', 'spam', 'deleted' ];
+		$accepted = array( 'public', 'archived', 'spam', 'deleted' );
 
 		if ( is_string( $network ) && in_array( $network, $accepted, true ) ) {
 			$query_params[ $network ] = 1;
@@ -361,7 +361,7 @@ class CatalogCommand extends \WP_CLI_Command {
 			// list of site ids
 			$query_params['site__in'] = $network;
 		} else {
-			$query_params['site__in'] = [];
+			$query_params['site__in'] = array();
 		}
 
 		$query = new \WP_Site_Query( $query_params );
@@ -376,7 +376,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Command args
 	 * @param array $opts Command opts
 	 */
-	private function index_site( $args = [], $opts = [] ) {
+	private function index_site( $args = array(), $opts = array() ) {
 		$dry_run = ! empty( $opts['dry-run'] );
 		$reset   = ! empty( $opts['reset'] );
 
@@ -414,7 +414,7 @@ class CatalogCommand extends \WP_CLI_Command {
 			if ( is_wp_error( $result ) ) {
 				++$errors;
 			} else {
-				$updated += count( $result['terms'] ?? [] );
+				$updated += count( $result['terms'] ?? array() );
 			}
 		}
 
@@ -452,7 +452,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Blocks to query.
 	 * @param array $opts Optional arguments.
 	 */
-	private function count_on_network( $sites = [], $args = [], $opts = [] ) {
+	private function count_on_network( $sites = array(), $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {
 			$this->index( $args, $opts );
 		}
@@ -460,7 +460,7 @@ class CatalogCommand extends \WP_CLI_Command {
 		$finder = new PostFinder();
 
 		$result = $finder->count_on_network( $sites, $args, $opts );
-		$fields = ! empty( $opts['fields'] ) ? explode( ',', $opts['fields'] ) : [ 'blog_id', 'blog_url', 'count' ];
+		$fields = ! empty( $opts['fields'] ) ? explode( ',', $opts['fields'] ) : array( 'blog_id', 'blog_url', 'count' );
 		$format = ! empty( $opts['format'] ) ? $opts['format'] : 'table';
 
 		\WP_CLI\Utils\format_items( $format, $result, $fields );
@@ -473,7 +473,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Blocks to query.
 	 * @param array $opts Optional arguments.
 	 */
-	private function count_on_site( $args = [], $opts = [] ) {
+	private function count_on_site( $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {
 			$this->index( $args, $opts );
 		}
@@ -500,7 +500,7 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Blocks to query.
 	 * @param array $opts Optional arguments.
 	 */
-	private function find_on_network( $sites = [], $args = [], $opts = [] ) {
+	private function find_on_network( $sites = array(), $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {
 			$this->index( $args, $opts );
 		}
@@ -508,9 +508,9 @@ class CatalogCommand extends \WP_CLI_Command {
 		$finder = new PostFinder();
 
 		$result = $finder->find_on_network( $sites, $args, $opts );
-		$fields = ! empty( $opts['fields'] ) ? explode( ',', $opts['fields'] ) : [ 'blog_id', 'blog_url', 'ID', 'post_type', 'post_title' ];
+		$fields = ! empty( $opts['fields'] ) ? explode( ',', $opts['fields'] ) : array( 'blog_id', 'blog_url', 'ID', 'post_type', 'post_title' );
 		$format = ! empty( $opts['format'] ) ? $opts['format'] : 'table';
-		$output = [];
+		$output = array();
 
 		foreach ( $result as $result_item ) {
 			$error    = $result_item['error'] ?? false;
@@ -518,13 +518,13 @@ class CatalogCommand extends \WP_CLI_Command {
 			$blog_url = $result_item['blog_url'];
 
 			if ( is_wp_error( $error ) ) {
-				$output[] = [
+				$output[] = array(
 					'blog_id'    => $blog_id,
 					'blog_url'   => $blog_url,
 					'ID'         => 0,
 					'post_type'  => '',
 					'post_title' => $error->get_error_message(),
-				];
+				);
 			} else {
 				$posts = $result_item['posts'];
 
@@ -534,10 +534,10 @@ class CatalogCommand extends \WP_CLI_Command {
 				}
 
 				foreach ( $posts as $post ) {
-					$row = [
+					$row = array(
 						'blog_id'  => $blog_id,
 						'blog_url' => $blog_url,
-					];
+					);
 
 					foreach ( $fields as $field ) {
 						if ( empty( $row[ $field ] ) ) {
@@ -563,14 +563,14 @@ class CatalogCommand extends \WP_CLI_Command {
 	 * @param array $args Blocks to query.
 	 * @param array $opts Optional arguments.
 	 */
-	private function find_on_site( $args = [], $opts = [] ) {
+	private function find_on_site( $args = array(), $opts = array() ) {
 		if ( ! empty( $opts['index'] ) ) {
 			$this->index( $args, $opts );
 		}
 
 		$finder = new PostFinder();
 		$result = $finder->find( $args, $opts );
-		$fields = ! empty( $opts['fields'] ) ? explode( ',', $opts['fields'] ) : [ 'ID', 'post_type', 'post_title' ];
+		$fields = ! empty( $opts['fields'] ) ? explode( ',', $opts['fields'] ) : array( 'ID', 'post_type', 'post_title' );
 		$format = ! empty( $opts['format'] ) ? $opts['format'] : 'table';
 
 		if ( is_wp_error( $result ) ) {

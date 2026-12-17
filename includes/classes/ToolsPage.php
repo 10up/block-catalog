@@ -23,7 +23,7 @@ class ToolsPage {
 	 * Registers the menu with WP.
 	 */
 	public function register() {
-		add_action( 'admin_menu', [ $this, 'register_page' ] );
+		add_action( 'admin_menu', array( $this, 'register_page' ) );
 		add_filter( 'plugin_action_links_' . BLOCK_CATALOG_PLUGIN_BASENAME, array( $this, 'filter_plugin_action_links' ) );
 	}
 
@@ -43,7 +43,7 @@ class ToolsPage {
 			__( 'Block Catalog', 'block-catalog' ),
 			\BlockCatalog\Utility\get_required_capability(),
 			$this->slug,
-			[ $this, 'render' ]
+			array( $this, 'render' )
 		);
 	}
 
@@ -73,7 +73,6 @@ class ToolsPage {
 
 		<?php
 		foreach ( $post_types as $post_type ) {
-
 			if ( ! post_type_exists( $post_type ) ) {
 				continue;
 			}
@@ -124,7 +123,7 @@ class ToolsPage {
 		wp_enqueue_script(
 			'block_catalog_plugin_tools',
 			script_url( 'tools', 'admin' ),
-			[ 'wp-api-fetch', 'wp-polyfill', 'wp-i18n' ],
+			array( 'wp-api-fetch', 'wp-polyfill', 'wp-i18n' ),
 			BLOCK_CATALOG_PLUGIN_VERSION,
 			true
 		);
@@ -138,8 +137,8 @@ class ToolsPage {
 	 * @return array
 	 */
 	public function get_settings() {
-		return [
-			'settings' => [
+		return array(
+			'settings' => array(
 				/**
 				 * Filters the number of posts indexed by the block catalog plugin per REST request.
 				 *
@@ -159,8 +158,8 @@ class ToolsPage {
 				'terms_endpoint'          => rest_url( 'block-catalog/v1/terms' ),
 				'delete_index_endpoint'   => rest_url( 'block-catalog/v1/delete-index' ),
 				'catalog_page'            => admin_url( 'edit-tags.php?taxonomy=' . BLOCK_CATALOG_TAXONOMY ),
-			],
-		];
+			),
+		);
 	}
 
 	/**

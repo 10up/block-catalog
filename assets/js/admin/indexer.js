@@ -19,7 +19,10 @@ class Indexer extends EventTarget {
 					this.triggerEvent('loadError', res);
 				} else if (!res.success && res.data) {
 					this.triggerEvent('loadError', res);
-				} else if (res?.posts === undefined || res?.posts.length === 0) {
+				} else if (
+					res?.posts === undefined ||
+					res?.posts.length === 0
+				) {
 					this.triggerEvent('loadError', {
 						code: 'invalid_response',
 						message: 'Server returned empty posts.',
@@ -48,7 +51,7 @@ class Indexer extends EventTarget {
 		for (let i = 0; i < n; i++) {
 			const batch = chunks[i];
 			try {
-				await this.indexBatch(batch, opts); // eslint-disable-line no-await-in-loop
+				await this.indexBatch(batch, opts);
 			} catch (err) {
 				this.failures += batch.length;
 				this.progress += batch.length;
@@ -136,7 +139,10 @@ class Indexer extends EventTarget {
 					this.triggerEvent('loadTermsError', res);
 				} else if (!res.success && res.data) {
 					this.triggerEvent('loadTermsError', res);
-				} else if (res?.terms === undefined || res?.terms.length === 0) {
+				} else if (
+					res?.terms === undefined ||
+					res?.terms.length === 0
+				) {
 					this.triggerEvent('loadTermsError', {
 						code: 'invalid_response',
 						message: 'Server returned empty terms.',

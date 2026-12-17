@@ -62,7 +62,7 @@ class BlockCatalogTaxonomy {
 		 * @return bool The new enabled state
 		 */
 		if ( apply_filters( 'block_catalog_filter_enabled', true ) ) {
-			add_action( 'restrict_manage_posts', [ $this, 'render_block_catalog_filter' ], 10000 );
+			add_action( 'restrict_manage_posts', array( $this, 'render_block_catalog_filter' ), 10000 );
 		}
 
 		return true;
@@ -137,7 +137,7 @@ class BlockCatalogTaxonomy {
 		if ( ! empty( $typenow ) && is_object_in_taxonomy( $typenow, BLOCK_CATALOG_TAXONOMY ) ) {
 			$selection = isset( $_GET['block-catalog'] ) ? sanitize_text_field( $_GET['block-catalog'] ) : ''; // phpcs:ignore
 
-			$dropdown_args = [
+			$dropdown_args = array(
 				'taxonomy'         => BLOCK_CATALOG_TAXONOMY,
 				'name'             => 'block-catalog',
 				'value_field'      => 'slug',
@@ -148,7 +148,7 @@ class BlockCatalogTaxonomy {
 				'hide_if_empty'    => false,
 				'show_option_all'  => __( 'All Blocks', 'block-catalog' ),
 				'aria_describedby' => 'parent-description',
-			];
+			);
 
 			/**
 			 * Filters the block catalog taxonomy filter dropdown options.

@@ -25,7 +25,7 @@ define( 'BLOCK_CATALOG_PLUGIN_BASENAME', plugin_basename( __DIR__ . '/block-cata
 
 define( 'BLOCK_CATALOG_TAXONOMY', 'block-catalog' );
 
-$is_local_env = in_array( wp_get_environment_type(), [ 'local', 'development' ], true );
+$is_local_env = in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
 $is_local_url = strpos( home_url(), '.test' ) || strpos( home_url(), '.local' );
 $is_local     = $is_local_env || $is_local_url;
 

@@ -169,7 +169,7 @@ class ToolsApp {
 		const message = sprintf(
 			__('Indexing %d / %d Posts ...', 'block-catalog'),
 			event.detail.progress,
-			event.detail.total,
+			event.detail.total
 		);
 
 		this.setState({ status: 'indexing', message, ...event.detail });
@@ -179,7 +179,7 @@ class ToolsApp {
 		const message = sprintf(
 			'Indexing %d / %d Posts ...',
 			event.detail.progress,
-			event.detail.total,
+			event.detail.total
 		);
 		this.setState({ status: 'indexing', message, ...event.detail });
 	}
@@ -192,25 +192,28 @@ class ToolsApp {
 			message = sprintf(
 				__(
 					'Indexed %d / %d Posts Successfully. <a href="%s">View Block Catalog</a>',
-					'block-catalog',
+					'block-catalog'
 				),
 				event.detail.completed,
 				event.detail.total,
-				this.settings.catalog_page,
+				this.settings.catalog_page
 			);
 			type = 'success';
 		} else if (event.detail.failures > 0 && event.detail.completed > 0) {
 			message = sprintf(
 				__(
 					'Indexed %d Posts successfully with %d Errors. <a href="%s">View Block Catalog</a>',
-					'block-catalog',
+					'block-catalog'
 				),
 				event.detail.completed,
-				event.detail.failures,
+				event.detail.failures
 			);
 			type = 'error';
 		} else {
-			message = sprintf(__('Failed to index %d Posts.', 'block-catalog'), event.detail.total);
+			message = sprintf(
+				__('Failed to index %d Posts.', 'block-catalog'),
+				event.detail.total
+			);
 			type = 'error';
 		}
 
@@ -254,7 +257,7 @@ class ToolsApp {
 		const message = sprintf(
 			'Deleting %d / %d Block Catalog Terms ...',
 			event.detail.progress,
-			event.detail.total,
+			event.detail.total
 		);
 		this.setState({ status: 'deleting', message, ...event.detail });
 	}
@@ -265,19 +268,25 @@ class ToolsApp {
 		if (event.detail?.failures) {
 			message = sprintf(
 				__('Failed to delete %d catalog term(s).', 'block-catalog'),
-				event.detail?.failures,
+				event.detail?.failures
 			);
 
 			this.setNotice(message, 'error');
 		} else if (event.detail?.removed) {
 			message = sprintf(
-				__('Deleted %d block catalog term(s) successfully.', 'block-catalog'),
-				event.detail?.removed,
+				__(
+					'Deleted %d block catalog term(s) successfully.',
+					'block-catalog'
+				),
+				event.detail?.removed
 			);
 
 			this.setNotice(message, 'success');
 		} else {
-			message = __('Nothing to delete, block catalog index is empty.', 'block-catalog');
+			message = __(
+				'Nothing to delete, block catalog index is empty.',
+				'block-catalog'
+			);
 			this.setNotice(message, 'error');
 		}
 
@@ -287,7 +296,10 @@ class ToolsApp {
 	didDeleteIndexError(event) {
 		const err = event.detail || {};
 
-		let message = __('Failed to delete block catalog terms. ', 'block-catalog');
+		let message = __(
+			'Failed to delete block catalog terms. ',
+			'block-catalog'
+		);
 
 		if (err?.message) {
 			message += `  (${err?.code} - ${err.message})`;
@@ -304,7 +316,11 @@ class ToolsApp {
 
 	didDeleteIndexCancel(event) {
 		const message = __('Deleting Index Cancelled.', 'block-catalog');
-		this.setState({ status: 'delete-cancel', message: '', ...event.detail });
+		this.setState({
+			status: 'delete-cancel',
+			message: '',
+			...event.detail,
+		});
 		this.setNotice(message, 'error');
 	}
 
@@ -326,7 +342,7 @@ class ToolsApp {
 	didDeleteIndexClick() {
 		const message = __(
 			'This will delete all terms in the Block Catalog index. Are you sure?',
-			'block-catalog',
+			'block-catalog'
 		);
 		const res = confirm(message); // eslint-disable-line
 
@@ -361,7 +377,9 @@ class ToolsApp {
 	}
 
 	getSelectedPostTypes() {
-		const postTypes = document.querySelectorAll('.block-catalog-post-type:checked');
+		const postTypes = document.querySelectorAll(
+			'.block-catalog-post-type:checked'
+		);
 
 		if (!postTypes) {
 			return [];
@@ -424,7 +442,9 @@ class ToolsApp {
 	}
 
 	updateProgress() {
-		const percent = this.indexer.total ? (this.indexer.progress / this.indexer.total) * 100 : 0;
+		const percent = this.indexer.total
+			? (this.indexer.progress / this.indexer.total) * 100
+			: 0;
 
 		const element = document.querySelector('#index-progress');
 
@@ -434,7 +454,9 @@ class ToolsApp {
 	}
 
 	updateDeleteProgress() {
-		const percent = this.indexer.total ? (this.indexer.progress / this.indexer.total) * 100 : 0;
+		const percent = this.indexer.total
+			? (this.indexer.progress / this.indexer.total) * 100
+			: 0;
 
 		const element = document.querySelector('#delete-progress');
 

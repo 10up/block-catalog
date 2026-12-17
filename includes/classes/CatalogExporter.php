@@ -17,7 +17,7 @@ class CatalogExporter {
 	 *
 	 * @var array
 	 */
-	private $csv_buffer = [];
+	private $csv_buffer = array();
 
 	/**
 	 * Exports the posts associated with the 'block_catalog' taxonomy to a CSV file.
@@ -35,10 +35,10 @@ class CatalogExporter {
 
 		// check for WP_Error
 		if ( is_wp_error( $terms ) ) {
-			return [
+			return array(
 				'success' => false,
 				'message' => $terms->get_error_message(),
-			];
+			);
 		}
 
 		if ( empty( $terms ) ) {
@@ -129,7 +129,7 @@ class CatalogExporter {
 			$post = $posts[ $i ];
 
 			$this->put_csv(
-				[
+				array(
 					$term->name,
 					$term->slug,
 					$post->ID,
@@ -137,7 +137,7 @@ class CatalogExporter {
 					$post->post_title,
 					get_permalink( $post ),
 					$post->post_status,
-				]
+				)
 			);
 
 			if ( 0 === $i % 100 ) {
@@ -219,7 +219,7 @@ class CatalogExporter {
 		$output     = '';
 
 		foreach ( $this->csv_buffer as $row ) {
-			$row     = array_map( [ $this, 'esc_csv' ], $row );
+			$row     = array_map( array( $this, 'esc_csv' ), $row );
 			$output .= implode( ',', $row ) . "\n";
 		}
 

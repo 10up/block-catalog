@@ -144,7 +144,7 @@ function deactivate() {
  * @return array
  */
 function get_enqueue_contexts() {
-	return [ 'admin' ];
+	return array( 'admin' );
 }
 
 /**
@@ -206,7 +206,7 @@ function admin_styles() {
 	wp_enqueue_style(
 		'block_catalog_plugin_tools',
 		style_url( 'tools', 'admin' ),
-		[],
+		array(),
 		BLOCK_CATALOG_PLUGIN_VERSION
 	);
 }
