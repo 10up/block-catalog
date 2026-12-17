@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * PostFinder searches for posts that have a specific block.
  */

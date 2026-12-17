@@ -15,6 +15,10 @@
  * @package           BlockCatalog
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Useful global constants.
 define( 'BLOCK_CATALOG_PLUGIN_VERSION', '1.6.3' );
 define( 'BLOCK_CATALOG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Catalog Exporter exports the catalog usage data for later analysis & QA purposes.
  */

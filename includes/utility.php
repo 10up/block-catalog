@@ -13,6 +13,10 @@
 
 namespace BlockCatalog\Utility;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Get asset info from extracted asset files
  *

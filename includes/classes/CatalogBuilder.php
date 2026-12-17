@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * CatalogBuilder generates a list of Block terms for a post.
  */

@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // phpcs:disable WordPressVIPMinimum.Classes.RestrictedExtendClasses.wp_cli -- Not a VIP-only plugin; WPCOM_VIP_CLI_Command is not available elsewhere.
 /**
  * The Block Catalog WP CLI allows you to index & find blocks used across a site.
