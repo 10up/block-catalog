@@ -8,13 +8,8 @@
     "email": "darshan@10up.com"
   },
   "scripts": {
-    "start": "npm run watch",
-    "build": "10up-toolkit build",
-    "dev": "10up-toolkit build --watch",
-    "watch": "10up-toolkit build --watch",
-    "format-js": "10up-toolkit format-js assets/js",
-    "lint-js": "10up-toolkit lint-js assets/js",
-    "lint-style": "10up-toolkit lint-style assets/css",
+    "start": "wp-scripts start",
+    "build": "wp-scripts build",
     "clean-dist": "rm -rf ./dist",
     "build-release": "npm install && composer install --no-dev -o && npm run build && npm run build-release-zip",
     "build-release-zip": "mkdir -p releases && bin/build-release-zip.sh $npm_package_version",
@@ -33,16 +28,11 @@
     "@playwright/test": "1.65.1",
     "@wordpress/e2e-test-utils-playwright": "3.3.0",
     "@wordpress/env": "12.2.0",
-    "10up-toolkit": "^7.0.0",
-    "prettier": "^3.2.5",
-    "terser-webpack-plugin": "^5.6.1"
+    "@wordpress/scripts": "38.0.1",
+    "mini-css-extract-plugin": "2.10.2",
+    "prettier": "^3.2.5"
   },
   "dependencies": {
     "prop-types": "^15.8.1"
-  },
-  "10up-toolkit": {
-    "entry": {
-      "tools": "./assets/js/admin/tools.js"
-    }
   }
 }
