@@ -49,7 +49,7 @@ function start_bulk_operation() {
 	wp_defer_term_counting( true );
 
 	if ( class_exists( 'ES_WP_Indexing_Trigger' ) ) {
-		ES_WP_Indexing_Trigger::get_instance()->disable(); // disconnects the wp action hooks that trigger indexing jobs.
+		\ES_WP_Indexing_Trigger::get_instance()->disable(); // disconnects the wp action hooks that trigger indexing jobs.
 	}
 
 	if ( ! defined( 'WP_IMPORTING' ) ) {

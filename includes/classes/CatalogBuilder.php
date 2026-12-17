@@ -31,7 +31,7 @@ class CatalogBuilder {
 			$result = $this->set_post_block_terms( $post_id, $output );
 
 			return $output;
-		} catch ( Exception $e ) {
+		} catch ( \Exception $e ) {
 			if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				// translators: %1$d is post_id, %2$s is error message.
 				\WP_CLI::warning( sprintf( __( 'Failed to catalog %1$d - %2$s', 'block-catalog' ), $post_id, $e->getMessage() ) );
@@ -123,8 +123,8 @@ class CatalogBuilder {
 			}
 
 			if ( ! empty( $errors ) ) {
-				// translators: %d is number of catalog terms removed.
-				\WP_CLI::warning( sprintf( 'Failed to remove %d block catalog terms(s).', 'block-catalog' ), $errors );
+				// translators: %d is number of catalog terms that could not be removed.
+				\WP_CLI::warning( sprintf( __( 'Failed to remove %d block catalog terms(s).', 'block-catalog' ), $errors ) );
 			}
 		}
 
