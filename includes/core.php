@@ -60,10 +60,9 @@ function i18n() {
 	 * @param string $locale The plugin locale
 	 * @param string $slug The plugin slug
 	 */
-	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, applied as load_plugin_textdomain() does.
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter.
 	$locale = apply_filters( 'plugin_locale', get_locale(), 'block-catalog' );
 	load_textdomain( 'block-catalog', WP_LANG_DIR . '/block-catalog/block-catalog-' . $locale . '.mo' );
-	load_plugin_textdomain( 'block-catalog', false, plugin_basename( BLOCK_CATALOG_PLUGIN_PATH ) . '/languages/' );
 }
 
 /**
