@@ -19,5 +19,4 @@ export default [
 		],
 	},
 	...defaultConfig,
-	// TEMPLATE: plugin-specific globals and settings go in another object here.
 ];
