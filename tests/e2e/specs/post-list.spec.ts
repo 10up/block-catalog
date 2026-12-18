@@ -51,7 +51,9 @@ test.describe( 'Posts list', () => {
 			.selectOption( 'core-heading' );
 		await page.getByRole( 'button', { name: 'Filter' } ).click();
 
-		await expect( page.locator( `#post-${ headingPost.id }` ) ).toBeVisible();
+		await expect(
+			page.locator( `#post-${ headingPost.id }` )
+		).toBeVisible();
 		await expect(
 			page.locator( `#post-${ paragraphPost.id }` )
 		).toHaveCount( 0 );

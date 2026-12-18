@@ -1,28 +1,31 @@
-# Directories to ignore
+# Directories
 /.git
 /.github
 /.wordpress-org
 /artifacts
-/assets
-/bin
 /node_modules
 /release
 /tests
-/vendor
 
-# Files to ignore
-/.*
-/CHANGELOG.md
-/CODE_OF_CONDUCT.md
-/composer.json
-/composer.lock
-/CONTRIBUTING.md
-/CREDITS.md
-/LICENSE.md
-/package-lock.json
-/package.json
-/phpcs-compat.xml
-/phpcs.xml
-/phpunit.xml.dist
-/portkey.json
-/README.md
+# Files
+.*
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+composer.json
+composer.lock
+CONTRIBUTING.md
+CREDITS.md
+eslint.config.mjs
+LICENSE.md
+package-lock.json
+package.json
+phpcs.xml.dist
+phpstan.neon.dist
+phpunit.xml.dist
+README.md
+webpack.config.js
+
+# Plugin-specific: JS/CSS sources (the build writes dist/), Composer's dev-only vendor/
+# (the plugin falls back to autoload.php), and an editor config.
+/assets
+/vendor

@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * RESTSupport adds custom endpoints for managing the block-catalog.
  */
@@ -14,9 +18,11 @@ class RESTSupport {
 
 	/**
 	 * Registers with WordPress REST api.
+	 *
+	 * @return void
 	 */
 	public function register() {
-		add_action( 'rest_api_init', [ $this, 'register_endpoints' ] );
+		add_action( 'rest_api_init', array( $this, 'register_endpoints' ) );
 	}
 
 	/**
@@ -30,106 +36,112 @@ class RESTSupport {
 
 	/**
 	 * Registes the REST endpoint with WP.
+	 *
+	 * @return void
 	 */
 	public function register_endpoints() {
 		register_rest_route(
 			'block-catalog/v1',
 			'/posts/',
-			[
+			array(
 				'methods'             => 'POST',
-				'callback'            => [ $this, 'get_posts' ],
+				'callback'            => array( $this, 'get_posts' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
-				'args'                => [
-					'post_types' => [
+				'args'                => array(
+					'post_types' => array(
 						'required'          => false,
 						'type'              => 'array',
-						'validate_callback' => [ $this, 'validate_post_types' ],
-					],
-				],
-			]
+						'validate_callback' => array( $this, 'validate_post_types' ),
+					),
+				),
+			)
 		);
 
 		register_rest_route(
 			'block-catalog/v1',
 			'/index/',
-			[
+			array(
 				'methods'             => 'POST',
-				'callback'            => [ $this, 'index' ],
+				'callback'            => array( $this, 'index' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
-				'args'                => [
-					'post_ids' => [
+				'args'                => array(
+					'post_ids' => array(
 						'required'          => true,
 						'type'              => 'array',
-						'validate_callback' => [ $this, 'validate_post_ids' ],
-					],
-				],
-			]
+						'validate_callback' => array( $this, 'validate_post_ids' ),
+					),
+				),
+			)
 		);
 
 		register_rest_route(
 			'block-catalog/v1',
 			'/terms/',
-			[
+			array(
 				'methods'             => 'POST',
-				'callback'            => [ $this, 'get_terms' ],
+				'callback'            => array( $this, 'get_terms' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
-			]
+			)
 		);
 
 		register_rest_route(
 			'block-catalog/v1',
 			'/delete-index/',
-			[
+			array(
 				'methods'             => 'POST',
-				'callback'            => [ $this, 'delete_index' ],
+				'callback'            => array( $this, 'delete_index' ),
 				'permission_callback' => function () {
+					// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 					return current_user_can( \BlockCatalog\Utility\get_required_capability() );
 				},
-			]
+			)
 		);
 	}
 
 	/**
 	 * Returns the list of block catalog terms
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_terms() {
-		$term_opts = [
+		$term_opts = array(
 			'taxonomy'   => BLOCK_CATALOG_TAXONOMY,
 			'hide_empty' => false,
-		];
+		);
 
 		$terms = get_terms( $term_opts );
 
 		if ( empty( $terms ) ) {
-			return [ 'terms' => [] ];
+			return array( 'terms' => array() );
 		}
 
-		$output = [];
+		$output = array();
 
 		foreach ( $terms as $term ) {
-			$output[] = [
+			$output[] = array(
 				'id'    => intval( $term->term_id ),
 				'slug'  => $term->slug,
 				'name'  => $term->name,
 				'count' => $term->count,
-			];
+			);
 		}
 
-		return [ 'terms' => $output ];
+		return array( 'terms' => $output );
 	}
 
 	/**
 	 * Deletes the Block catalog index.
 	 *
-	 * @return array
+	 * @return array<string, int>
 	 */
 	public function delete_index() {
 		\BlockCatalog\Utility\start_bulk_operation();
@@ -138,23 +150,23 @@ class RESTSupport {
 		$errors  = 0;
 		$builder = new CatalogBuilder();
 
-		$result  = $builder->delete_index( [ 'bulk' => true ] );
+		$result  = $builder->delete_index( array( 'bulk' => true ) );
 		$updated = $result['removed'];
 		$errors  = $result['errors'];
 
 		\BlockCatalog\Utility\stop_bulk_operation();
 
-		return [
+		return array(
 			'removed' => $updated,
 			'errors'  => $errors,
-		];
+		);
 	}
 
 	/**
 	 * Returns the list of post ids to be indexed.
 	 *
-	 * @param \WP_REST_Request $request The request object
-	 * @return array
+	 * @param \WP_REST_Request $request The request object.
+	 * @return array<string, mixed>
 	 */
 	public function get_posts( $request ) {
 		\BlockCatalog\Utility\start_bulk_operation();
@@ -177,10 +189,10 @@ class RESTSupport {
 		$query_params['posts_per_page'] = $page_size; // phpcs:ignore
 
 		if ( empty( $total ) ) {
-			return [ 'posts' => [] ];
+			return array( 'posts' => array() );
 		}
 
-		$results = [];
+		$results = array();
 
 		for ( $i = 0; $i < $total_pages; $i++ ) {
 			$query_params['paged'] = $i + 1;
@@ -197,14 +209,14 @@ class RESTSupport {
 
 		\BlockCatalog\Utility\stop_bulk_operation();
 
-		return [ 'posts' => $results ];
+		return array( 'posts' => $results );
 	}
 
 	/**
 	 * Returns the WP Query params used to fetch the posts to index.
 	 *
-	 * @param \WP_REST_Request $request The request object
-	 * @return array
+	 * @param \WP_REST_Request $request The request object.
+	 * @return array<string, mixed>
 	 */
 	public function get_posts_to_index_query( $request ) {
 		$post_types = $request->get_param( 'post_types' );
@@ -213,11 +225,11 @@ class RESTSupport {
 			$post_types = \BlockCatalog\Utility\get_supported_post_types();
 		}
 
-		$query_params = [
+		$query_params = array(
 			'post_type'   => $post_types,
 			'post_status' => 'any',
 			'fields'      => 'ids',
-		];
+		);
 
 		/**
 		 * Filters the query params used to lookup the posts to index.
@@ -232,8 +244,8 @@ class RESTSupport {
 	/**
 	 * Indexes the blocks in the specified posts.
 	 *
-	 * @param \WP_REST_Request $request The request object
-	 * @return bool
+	 * @param \WP_REST_Request $request The request object.
+	 * @return array<string, int> The updated and errors counts.
 	 */
 	public function index( $request ) {
 		\BlockCatalog\Utility\start_bulk_operation();
@@ -262,16 +274,16 @@ class RESTSupport {
 
 		\BlockCatalog\Utility\stop_bulk_operation();
 
-		return [
+		return array(
 			'updated' => $updated,
 			'errors'  => $errors,
-		];
+		);
 	}
 
 	/**
 	 * Verifies the post type argument matches the supported list.
 	 *
-	 * @param array $post_types The post types list
+	 * @param string[] $post_types The post types list.
 	 * @return bool
 	 */
 	public function validate_post_types( $post_types ) {
@@ -293,7 +305,7 @@ class RESTSupport {
 	/**
 	 * Validates the specified post ids.
 	 *
-	 * @param array $post_ids The post ids to validate
+	 * @param int[] $post_ids The post ids to validate.
 	 * @return bool
 	 */
 	public function validate_post_ids( $post_ids ) {

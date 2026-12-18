@@ -1,0 +1,42 @@
+parameters:
+		# Rules
+		treatPhpDocTypesAsCertain: false
+		inferPrivatePropertyTypeFromConstructor: true
+		checkExplicitMixedMissingReturn: true
+		checkFunctionNameCase: true
+		checkInternalClassCaseSensitivity: true
+		checkTooWideReturnTypesInProtectedAndPublicMethods: true
+		polluteScopeWithAlwaysIterableForeach: false
+		polluteScopeWithLoopInitialAssignments: false
+		reportAlwaysTrueInLastCondition: true
+		reportStaticMethodSignatures: true
+		reportWrongPhpDocTypeInVarTag: true
+
+		# Configuration
+		level: 6
+		phpVersion:
+			min: 70400
+			max: 80500
+		tmpDir: tests/_output/phpstan
+		bootstrapFiles:
+				- block-catalog.php
+		# The bootstrap runs the main file against the WordPress stubs, where these functions return null.
+		dynamicConstantNames:
+			BLOCK_CATALOG_PLUGIN_URL: string
+			BLOCK_CATALOG_PLUGIN_PATH: string
+			BLOCK_CATALOG_PLUGIN_INC: string
+			BLOCK_CATALOG_PLUGIN_FILE: string
+			BLOCK_CATALOG_PLUGIN_BASENAME: string
+		paths:
+				- block-catalog.php
+				- autoload.php
+				- includes/
+		scanFiles:
+				- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+				- vendor/php-stubs/wp-cli-stubs/wp-cli-tools-stubs.php
+		excludePaths:
+			analyse:
+				- tests/
+				- vendor/
+			analyseAndScan:
+				- node_modules (?)

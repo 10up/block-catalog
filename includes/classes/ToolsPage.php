@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * ToolsPage provides the screen for indexing posts to build the block catalog.
  */
@@ -21,14 +25,18 @@ class ToolsPage {
 
 	/**
 	 * Registers the menu with WP.
+	 *
+	 * @return void
 	 */
 	public function register() {
-		add_action( 'admin_menu', [ $this, 'register_page' ] );
+		add_action( 'admin_menu', array( $this, 'register_page' ) );
 		add_filter( 'plugin_action_links_' . BLOCK_CATALOG_PLUGIN_BASENAME, array( $this, 'filter_plugin_action_links' ) );
 	}
 
 	/**
 	 * Adds tools submenu page.
+	 *
+	 * @return void
 	 */
 	public function register_page() {
 		add_submenu_page(
@@ -41,14 +49,17 @@ class ToolsPage {
 			apply_filters( 'block_catalog_tools_page_parent', 'tools.php' ),
 			__( 'Block Catalog', 'block-catalog' ),
 			__( 'Block Catalog', 'block-catalog' ),
+			// phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The capability comes from get_required_capability() (filter block_catalog_capability, default manage_categories).
 			\BlockCatalog\Utility\get_required_capability(),
 			$this->slug,
-			[ $this, 'render' ]
+			array( $this, 'render' )
 		);
 	}
 
 	/**
 	 * Outputs the menu page contents.
+	 *
+	 * @return void
 	 */
 	public function render() {
 		$post_types = \BlockCatalog\Utility\get_supported_post_types();
@@ -73,7 +84,6 @@ class ToolsPage {
 
 		<?php
 		foreach ( $post_types as $post_type ) {
-
 			if ( ! post_type_exists( $post_type ) ) {
 				continue;
 			}
@@ -124,7 +134,7 @@ class ToolsPage {
 		wp_enqueue_script(
 			'block_catalog_plugin_tools',
 			script_url( 'tools', 'admin' ),
-			[ 'wp-api-fetch', 'wp-polyfill', 'wp-i18n' ],
+			array( 'wp-api-fetch', 'wp-polyfill', 'wp-i18n' ),
 			BLOCK_CATALOG_PLUGIN_VERSION,
 			true
 		);
@@ -135,11 +145,11 @@ class ToolsPage {
 	/**
 	 * Returns the settings to send to the tools page.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public function get_settings() {
-		return [
-			'settings' => [
+		return array(
+			'settings' => array(
 				/**
 				 * Filters the number of posts indexed by the block catalog plugin per REST request.
 				 *
@@ -159,15 +169,15 @@ class ToolsPage {
 				'terms_endpoint'          => rest_url( 'block-catalog/v1/terms' ),
 				'delete_index_endpoint'   => rest_url( 'block-catalog/v1/delete-index' ),
 				'catalog_page'            => admin_url( 'edit-tags.php?taxonomy=' . BLOCK_CATALOG_TAXONOMY ),
-			],
-		];
+			),
+		);
 	}
 
 	/**
 	 * Add the action links to the plugin page.
 	 *
-	 * @param array $links The Action links for the plugin.
-	 * @return array Modified action links to include custom link.
+	 * @param array<int|string, string> $links The Action links for the plugin.
+	 * @return array<int|string, string> Modified action links to include custom link.
 	 */
 	public function filter_plugin_action_links( $links ) {
 
