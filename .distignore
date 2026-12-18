@@ -29,4 +29,3 @@ webpack.config.js
 # (the plugin falls back to autoload.php), and an editor config.
 /assets
 /vendor
-portkey.json
