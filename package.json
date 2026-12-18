@@ -31,8 +31,5 @@
     "@wordpress/env": "12.4.1",
     "@wordpress/scripts": "38.0.1",
     "mini-css-extract-plugin": "2.10.2"
-  },
-  "dependencies": {
-    "prop-types": "^15.8.1"
   }
 }
