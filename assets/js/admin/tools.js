@@ -125,8 +125,7 @@ class ToolsApp {
 	}
 
 	didLoadStart() {
-		// eslint-disable-next-line @wordpress/i18n-ellipsis -- Changing it would change the string and its msgid.
-		const message = __( 'Loading posts to index ...', 'block-catalog' );
+		const message = __( 'Loading posts to index…', 'block-catalog' );
 
 		this.setState( { status: 'loading', message } );
 		this.hideErrors();
@@ -136,8 +135,7 @@ class ToolsApp {
 	}
 
 	didLoadComplete( event ) {
-		// eslint-disable-next-line @wordpress/i18n-ellipsis -- Changing it would change the string and its msgid.
-		const message = __( 'Loaded posts, starting ...', 'block-catalog' );
+		const message = __( 'Loaded posts, starting…', 'block-catalog' );
 		this.setState( { status: 'loaded', message, ...event.detail } );
 
 		const opts = {
@@ -168,10 +166,9 @@ class ToolsApp {
 	}
 
 	didIndexStart( event ) {
-		// eslint-disable-next-line @wordpress/valid-sprintf -- Changing it would change the string and its msgid.
 		const message = sprintf(
-			/* translators: %d: Number of posts indexed so far, then the total number of posts. */
-			__( 'Indexing %d / %d Posts ...', 'block-catalog' ), // eslint-disable-line @wordpress/i18n-ellipsis -- Changing it would change the string and its msgid.
+			/* translators: 1: Number of posts indexed so far, 2: Total number of posts. */
+			__( 'Indexing %1$d / %2$d Posts…', 'block-catalog' ),
 			event.detail.progress,
 			event.detail.total
 		);
@@ -180,9 +177,9 @@ class ToolsApp {
 	}
 
 	didIndexProgress( event ) {
-		// eslint-disable-next-line @wordpress/valid-sprintf -- Changing it would change the string.
 		const message = sprintf(
-			'Indexing %d / %d Posts ...',
+			/* translators: 1: Number of posts indexed so far, 2: Total number of posts. */
+			__( 'Indexing %1$d / %2$d Posts…', 'block-catalog' ),
 			event.detail.progress,
 			event.detail.total
 		);
@@ -194,11 +191,10 @@ class ToolsApp {
 		let type;
 
 		if ( event.detail.failures === 0 ) {
-			// eslint-disable-next-line @wordpress/valid-sprintf -- Changing it would change the string and its msgid.
 			message = sprintf(
-				/* translators: %d: Number of posts indexed, then the total number of posts. %s: Block Catalog URL. */
+				/* translators: 1: Number of posts indexed, 2: Total number of posts, 3: Block Catalog URL. */
 				__(
-					'Indexed %d / %d Posts Successfully. <a href="%s">View Block Catalog</a>',
+					'Indexed %1$d / %2$d Posts Successfully. <a href="%3$s">View Block Catalog</a>',
 					'block-catalog'
 				),
 				event.detail.completed,
@@ -207,15 +203,15 @@ class ToolsApp {
 			);
 			type = 'success';
 		} else if ( event.detail.failures > 0 && event.detail.completed > 0 ) {
-			// eslint-disable-next-line @wordpress/valid-sprintf -- Changing it would change the string and its msgid.
 			message = sprintf(
-				/* translators: %d: Number of posts indexed, then the number of errors. %s: Block Catalog URL. */
+				/* translators: 1: Number of posts indexed, 2: Number of errors, 3: Block Catalog URL. */
 				__(
-					'Indexed %d Posts successfully with %d Errors. <a href="%s">View Block Catalog</a>',
+					'Indexed %1$d Posts successfully with %2$d Errors. <a href="%3$s">View Block Catalog</a>',
 					'block-catalog'
 				),
 				event.detail.completed,
-				event.detail.failures
+				event.detail.failures,
+				this.settings.catalog_page
 			);
 			type = 'error';
 		} else {
@@ -257,17 +253,16 @@ class ToolsApp {
 	}
 
 	didDeleteIndexStart( event ) {
-		// eslint-disable-next-line @wordpress/i18n-ellipsis -- Changing it would change the string and its msgid.
-		const message = __( 'Deleting Index ...', 'block-catalog' );
+		const message = __( 'Deleting Index…', 'block-catalog' );
 		this.setState( { status: 'deleting', message, ...event.detail } );
 
 		window.scrollTo( 0, 0 );
 	}
 
 	didDeleteIndexProgress( event ) {
-		// eslint-disable-next-line @wordpress/valid-sprintf -- Changing it would change the string.
 		const message = sprintf(
-			'Deleting %d / %d Block Catalog Terms ...',
+			/* translators: 1: Number of terms deleted so far, 2: Total number of terms. */
+			__( 'Deleting %1$d / %2$d Block Catalog Terms…', 'block-catalog' ),
 			event.detail.progress,
 			event.detail.total
 		);
@@ -310,9 +305,8 @@ class ToolsApp {
 	didDeleteIndexError( event ) {
 		const err = event.detail || {};
 
-		// eslint-disable-next-line @wordpress/i18n-no-flanking-whitespace -- Changing it would change the string and its msgid.
 		let message = __(
-			'Failed to delete block catalog terms. ',
+			'Failed to delete block catalog terms.',
 			'block-catalog'
 		);
 
