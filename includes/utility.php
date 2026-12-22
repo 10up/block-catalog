@@ -81,11 +81,11 @@ function clear_caches() {
 	$wpdb->queries = array();
 
 	// Clear runtime cache to prevent out of memory errors during bulk operations
-	// Use wp_cache_supports() to check for runtime flush capability (WordPress 6.0+)
-	if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_runtime' ) ) {
+	// when the object cache supports it.
+	if ( wp_cache_supports( 'flush_runtime' ) ) {
 		wp_cache_flush_runtime();
 	} else {
-		// Fallback to wp_cache_flush() for older WordPress versions or implementations without runtime support
+		// Fallback to wp_cache_flush() for object caches without runtime flush support
 		wp_cache_flush();
 	}
 }
