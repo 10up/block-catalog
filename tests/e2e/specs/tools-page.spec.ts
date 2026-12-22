@@ -45,7 +45,9 @@ test.describe( 'Block Catalog tools page', () => {
 			.locator( '#menu-tools' )
 			.getByRole( 'link', { name: 'Block Catalog', exact: true } )
 			.click();
-		await expect( page ).toHaveURL( /tools\.php\?page=block-catalog-tools$/ );
+		await expect( page ).toHaveURL(
+			/tools\.php\?page=block-catalog-tools$/
+		);
 
 		await page.getByRole( 'button', { name: 'Index Posts' } ).click();
 

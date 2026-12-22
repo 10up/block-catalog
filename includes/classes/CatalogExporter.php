@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Catalog Exporter exports the catalog usage data for later analysis & QA purposes.
  */
@@ -15,16 +19,16 @@ class CatalogExporter {
 	/**
 	 * Buffer for CSV rows.
 	 *
-	 * @var array
+	 * @var array<int, array<int, mixed>>
 	 */
-	private $csv_buffer = [];
+	private $csv_buffer = array();
 
 	/**
 	 * Exports the posts associated with the 'block_catalog' taxonomy to a CSV file.
 	 *
-	 * @param string $output The path to the output CSV file.
-	 * @param array  $opts Options for the export, including 'post_type' and 'posts_per_block'.
-	 * @return array|WP_Error Summary of the operation, or WP_Error on failure.
+	 * @param string               $output The path to the output CSV file.
+	 * @param array<string, mixed> $opts Options for the export, including 'post_type' and 'posts_per_block'.
+	 * @return array<string, mixed>|\WP_Error Summary of the operation, or WP_Error on failure.
 	 */
 	public function export( $output, $opts ) {
 		if ( ! $this->is_output_writable( dirname( $output ) ) ) {
@@ -33,12 +37,12 @@ class CatalogExporter {
 
 		$terms = $this->get_block_catalog_terms();
 
-		// check for WP_Error
+		// check for WP_Error.
 		if ( is_wp_error( $terms ) ) {
-			return [
+			return array(
 				'success' => false,
 				'message' => $terms->get_error_message(),
-			];
+			);
 		}
 
 		if ( empty( $terms ) ) {
@@ -52,7 +56,7 @@ class CatalogExporter {
 
 		$this->put_csv( array( 'block_name', 'block_slug', 'post_id', 'post_type', 'post_title', 'permalink', 'status' ) );
 
-		// when running in WP CLI mode, there is a progress bar
+		// when running in WP CLI mode, there is a progress bar.
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			$progress         = \WP_CLI\Utils\make_progress_bar( "Exporting catalog usage for $total_posts posts ...", $total_posts );
 			$opts['progress'] = $progress;
@@ -83,7 +87,7 @@ class CatalogExporter {
 	/**
 	 * Retrieves all terms associated with the 'block_catalog' taxonomy.
 	 *
-	 * @return array List of WP_Term objects.
+	 * @return \WP_Term[] List of WP_Term objects.
 	 */
 	private function get_block_catalog_terms() {
 		return get_terms(
@@ -97,8 +101,8 @@ class CatalogExporter {
 	/**
 	 * Gets the total number of posts associated with the given terms.
 	 *
-	 * @param array $terms List of WP_Term objects.
-	 * @param array $opts Options for the query.
+	 * @param \WP_Term[]           $terms List of WP_Term objects.
+	 * @param array<string, mixed> $opts Options for the query.
 	 * @return int Total post count.
 	 */
 	private function get_total_posts( $terms, $opts ) {
@@ -106,7 +110,7 @@ class CatalogExporter {
 
 		foreach ( $terms as $term ) {
 			$query_args           = $this->get_query_args( $term->slug, $opts );
-			$query_args['fields'] = 'ids'; // Only retrieve post IDs
+			$query_args['fields'] = 'ids'; // Only retrieve post IDs.
 			$query                = new \WP_Query( $query_args );
 			$total               += $query->post_count;
 		}
@@ -116,8 +120,9 @@ class CatalogExporter {
 	/**
 	 * Exports the posts associated with a specific term to the CSV file.
 	 *
-	 * @param WP_Term $term The term to export.
-	 * @param array   $opts Options for the export.
+	 * @param \WP_Term             $term The term to export.
+	 * @param array<string, mixed> $opts Options for the export.
+	 * @return void
 	 */
 	private function export_term( $term, $opts ) {
 		$query_args = $this->get_query_args( $term->slug, $opts );
@@ -129,7 +134,7 @@ class CatalogExporter {
 			$post = $posts[ $i ];
 
 			$this->put_csv(
-				[
+				array(
 					$term->name,
 					$term->slug,
 					$post->ID,
@@ -137,7 +142,7 @@ class CatalogExporter {
 					$post->post_title,
 					get_permalink( $post ),
 					$post->post_status,
-				]
+				)
 			);
 
 			if ( 0 === $i % 100 ) {
@@ -154,9 +159,9 @@ class CatalogExporter {
 	/**
 	 * Constructs the query arguments for retrieving posts associated with a term slug.
 	 *
-	 * @param string $term_slug The slug of the term.
-	 * @param array  $opts Options for the query.
-	 * @return array Query arguments.
+	 * @param string               $term_slug The slug of the term.
+	 * @param array<string, mixed> $opts Options for the query.
+	 * @return array<string, mixed> Query arguments.
 	 */
 	private function get_query_args( $term_slug, $opts ) {
 		return array(
@@ -202,7 +207,8 @@ class CatalogExporter {
 	/**
 	 * Add a row to the CSV file buffer.
 	 *
-	 * @param array $row The row to write.
+	 * @param array<int, mixed> $row The row to write.
+	 * @return void
 	 */
 	private function put_csv( $row ) {
 		$this->csv_buffer[] = $row;
@@ -219,7 +225,7 @@ class CatalogExporter {
 		$output     = '';
 
 		foreach ( $this->csv_buffer as $row ) {
-			$row     = array_map( [ $this, 'esc_csv' ], $row );
+			$row     = array_map( array( $this, 'esc_csv' ), $row );
 			$output .= implode( ',', $row ) . "\n";
 		}
 
@@ -254,25 +260,25 @@ class CatalogExporter {
 	/**
 	 * Checks if a term can be exported. Ignores top-level terms by default.
 	 *
-	 * @param WP_Term $term The term to check.
-	 * @param array   $opts Options for the export.
+	 * @param \WP_Term             $term The term to check.
+	 * @param array<string, mixed> $opts Options for the export.
 	 * @return bool True if the term can be exported, false otherwise.
 	 */
 	private function can_export_term( $term, $opts ) {
 		$ignore_parent = isset( $opts['ignore_parent'] ) ? $opts['ignore_parent'] : true;
 		$ignore_parent = filter_var( $ignore_parent, FILTER_VALIDATE_BOOLEAN );
 
-		// if don't ignore top level terms, no need to check further
+		// if don't ignore top level terms, no need to check further.
 		if ( ! $ignore_parent ) {
 			return true;
 		}
 
-		// if the term is a top-level term, ignore it
+		// if the term is a top-level term, ignore it.
 		if ( 0 === $term->parent ) {
 			return false;
 		}
 
-		// if the term is not a top-level term, export it
+		// if the term is not a top-level term, export it.
 		return true;
 	}
 }

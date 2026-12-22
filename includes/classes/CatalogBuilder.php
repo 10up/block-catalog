@@ -7,6 +7,10 @@
 
 namespace BlockCatalog;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * CatalogBuilder generates a list of Block terms for a post.
  */
@@ -15,25 +19,25 @@ class CatalogBuilder {
 	/**
 	 * Catalog's a post based on it's current content.
 	 *
-	 * @param int   $post_id The post id.
-	 * @param array $opts Optional args
-	 * @return array|WP_Error
+	 * @param int                  $post_id The post id.
+	 * @param array<string, mixed> $opts Optional args.
+	 * @return array<string, mixed>|\WP_Error
 	 */
-	public function catalog( $post_id, $opts = [] ) {
+	public function catalog( $post_id, $opts = array() ) {
 		try {
 			update_option( 'block_catalog_indexed', 1 );
 
 			if ( empty( $post_id ) ) {
-				return [];
+				return array();
 			}
 
 			$output = $this->get_post_block_terms( $post_id, $opts );
 			$result = $this->set_post_block_terms( $post_id, $output );
 
 			return $output;
-		} catch ( Exception $e ) {
+		} catch ( \Exception $e ) {
 			if ( defined( 'WP_CLI' ) && WP_CLI ) {
-				// translators: %1$d is post_id, %2$s is error message
+				// translators: %1$d is post_id, %2$s is error message.
 				\WP_CLI::warning( sprintf( __( 'Failed to catalog %1$d - %2$s', 'block-catalog' ), $post_id, $e->getMessage() ) );
 			}
 
@@ -45,16 +49,16 @@ class CatalogBuilder {
 	 * Bulk deletes all block catalog terms and their relationships via Direct DB query.
 	 * This is a faster alternative to wp_delete_term() which is slow for large catalogs.
 	 *
-	 * @param array $opts Optional args
-	 * @return array
+	 * @param array<string, mixed> $opts Optional args.
+	 * @return array<string, int>
 	 */
-	public function delete_index( $opts = [] ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+	public function delete_index( $opts = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
 		global $wpdb;
 
 		$errors  = 0;
 		$removed = 0;
 
-		// Delete term relationships
+		// Delete term relationships.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$term_relationships = $wpdb->query(
 			$wpdb->prepare(
@@ -70,7 +74,7 @@ class CatalogBuilder {
 			++$errors;
 		}
 
-		// Delete terms, before term taxonomy, as the lookup relies on the term taxonomy rows
+		// Delete terms, before term taxonomy, as the lookup relies on the term taxonomy rows.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$terms = $wpdb->query(
 			$wpdb->prepare(
@@ -86,7 +90,7 @@ class CatalogBuilder {
 			++$errors;
 		}
 
-		// Delete term taxonomy
+		// Delete term taxonomy.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$term_taxonomy = $wpdb->query(
 			$wpdb->prepare(
@@ -101,7 +105,7 @@ class CatalogBuilder {
 			$removed = $term_taxonomy;
 		}
 
-		// update block catalog term counts = 0
+		// update block catalog term counts = 0.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->query(
 			$wpdb->prepare(
@@ -110,7 +114,7 @@ class CatalogBuilder {
 			)
 		);
 
-		clean_term_cache( [], BLOCK_CATALOG_TAXONOMY, true );
+		clean_term_cache( array(), BLOCK_CATALOG_TAXONOMY, true );
 
 		$is_cli = defined( 'WP_CLI' ) && WP_CLI;
 
@@ -123,21 +127,22 @@ class CatalogBuilder {
 			}
 
 			if ( ! empty( $errors ) ) {
-				// translators: %d is number of catalog terms removed
-				\WP_CLI::warning( sprintf( 'Failed to remove %d block catalog terms(s).', 'block-catalog' ), $errors );
+				// translators: %d is number of catalog terms that could not be removed.
+				\WP_CLI::warning( sprintf( __( 'Failed to remove %d block catalog terms(s).', 'block-catalog' ), $errors ) );
 			}
 		}
 
-		return [
+		return array(
 			'removed' => $removed,
 			'errors'  => $errors,
-		];
+		);
 	}
 
 	/**
 	 * Deletes the specified term id and its associations.
 	 *
 	 * @param int $term_id The term id to delete.
+	 * @return bool|int|\WP_Error The wp_delete_term() result.
 	 */
 	public function delete_term_index( $term_id ) {
 		return wp_delete_term( $term_id, BLOCK_CATALOG_TAXONOMY );
@@ -146,22 +151,22 @@ class CatalogBuilder {
 	/**
 	 * Sets the blocks terms of the post. Creates the terms if absent.
 	 *
-	 * @param int   $post_id The post id
-	 * @param array $output The block terms & variations
-	 * @return array|WP_Error
+	 * @param int                  $post_id The post id.
+	 * @param array<string, mixed> $output The block terms & variations.
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public function set_post_block_terms( $post_id, $output ) {
 		if ( empty( $output['terms'] ) ) {
-			return wp_set_object_terms( $post_id, [], BLOCK_CATALOG_TAXONOMY );
+			return wp_set_object_terms( $post_id, array(), BLOCK_CATALOG_TAXONOMY );
 		}
 
-		$term_ids = [];
+		$term_ids = array();
 
-		foreach ( $output['terms'] ?? [] as $slug => $label ) {
+		foreach ( $output['terms'] ?? array() as $slug => $label ) {
 			if ( ! term_exists( $slug, BLOCK_CATALOG_TAXONOMY ) ) {
-				$term_args = [
+				$term_args = array(
 					'slug' => $slug,
-				];
+				);
 
 				$parent_id = $this->get_block_parent_term( $slug );
 
@@ -188,9 +193,9 @@ class CatalogBuilder {
 			}
 		}
 
-		foreach ( $output['variations'] ?? [] as $variation ) {
+		foreach ( $output['variations'] ?? array() as $variation ) {
 			$block_name = $variation['blockName'];
-			$terms      = $variation['terms'] ?? [];
+			$terms      = $variation['terms'] ?? array();
 
 			if ( empty( $block_name ) || empty( $terms ) ) {
 				continue;
@@ -200,9 +205,9 @@ class CatalogBuilder {
 				$slug = $block_name . '-' . $label;
 
 				if ( ! term_exists( $slug, BLOCK_CATALOG_TAXONOMY ) ) {
-					$term_args = [
+					$term_args = array(
 						'slug' => $slug,
-					];
+					);
 
 					$parent_id = $this->get_variation_parent_term( $block_name );
 
@@ -239,35 +244,35 @@ class CatalogBuilder {
 	/**
 	 * Builds a list of Block Term names for a given post.
 	 *
-	 * @param int   $post_id The post id.
-	 * @param array $opts The options.
-	 * @return array
+	 * @param int                  $post_id The post id.
+	 * @param array<string, mixed> $opts The options.
+	 * @return array<string, mixed>
 	 */
-	public function get_post_block_terms( $post_id, $opts = [] ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
+	public function get_post_block_terms( $post_id, $opts = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		if ( empty( $post_id ) ) {
-			return [];
+			return array();
 		}
 
 		$content = get_post_field( 'post_content', $post_id );
 
 		if ( empty( $content ) ) {
-			return [];
+			return array();
 		}
 
 		$blocks = parse_blocks( $content );
 
 		if ( empty( $blocks ) ) {
-			return [];
+			return array();
 		}
 
 		$blocks = $this->to_block_list( $blocks );
 
 		if ( empty( $blocks ) ) {
-			return [];
+			return array();
 		}
 
-		$post_terms = [];
-		$variations = [];
+		$post_terms = array();
+		$variations = array();
 
 		foreach ( $blocks as $block ) {
 			$block_terms = $this->block_to_terms( $block );
@@ -279,11 +284,11 @@ class CatalogBuilder {
 			if ( ! empty( $block_terms['variations'] ) ) {
 				$variations[] = array_merge(
 					$variations,
-					[
+					array(
 						'blockName' => $block['blockName'],
 						'block'     => $block,
 						'terms'     => $block_terms['variations'],
-					]
+					)
 				);
 			}
 		}
@@ -297,41 +302,41 @@ class CatalogBuilder {
 		 */
 		$post_terms = apply_filters( 'block_catalog_post_block_terms', $post_terms, $post_id );
 
-		return [
+		return array(
 			'terms'      => $post_terms,
 			'variations' => $variations,
-		];
+		);
 	}
 
 	/**
 	 * Flattens the list of blocks into a single array.
 	 *
-	 * @param array $blocks The list of blocks
-	 * @return array
+	 * @param array<int, array<string, mixed>> $blocks The list of blocks.
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function to_block_list( $blocks ) {
 		if ( empty( $blocks ) ) {
-			return [];
+			return array();
 		}
 
-		$output = [];
+		$output = array();
 
 		foreach ( $blocks as $block ) {
-			// change null blocks to classic editor blocks if matched
+			// change null blocks to classic editor blocks if matched.
 			if ( $this->is_classic_editor_block( $block ) ) {
 				$block['blockName'] = 'core/classic';
 			}
 
-			// ignore empty blocks
+			// ignore empty blocks.
 			if ( empty( $block['blockName'] ) ) {
 				continue;
 			}
 
-			// add current block to output
+			// add current block to output.
 			$output[] = $block;
 
 			if ( ! empty( $block['innerBlocks'] ) ) {
-				// recursively add all inner blocks to output
+				// recursively add all inner blocks to output.
 				$output = array_merge( $output, $this->to_block_list( $block['innerBlocks'] ) );
 			}
 		}
@@ -342,25 +347,25 @@ class CatalogBuilder {
 	/**
 	 * Converts a block to a list of term names.
 	 *
-	 * @param array $block The block.
-	 * @return array
+	 * @param array<string, mixed> $block The block.
+	 * @return array<string, mixed>
 	 */
 	public function block_to_terms( $block ) {
 		if ( empty( $block ) || empty( $block['blockName'] ) ) {
-			return [
-				'terms'      => [],
-				'variations' => [],
-			];
+			return array(
+				'terms'      => array(),
+				'variations' => array(),
+			);
 		}
 
-		$terms = [];
+		$terms = array();
 		$label = $this->get_block_label( $block );
 
 		/**
 		 * Filters the term label corresponding to the block in the catalog.
 		 *
-		 * @param array $terms The term names corresponding to the block in the catalog
-		 * @param array $block The block data
+		 * @param string $label The term label for the block.
+		 * @param array  $block The block data
 		 * @return string
 		 */
 		$label = apply_filters( 'block_catalog_block_term_label', $label, $block );
@@ -378,7 +383,7 @@ class CatalogBuilder {
 		 * Filters the term labels corresponding to the block in the catalog. This
 		 * is useful to build multiple terms from a single block.
 		 *
-		 * eg:- embed & special-type-of-embed
+		 * Example: embed & special-type-of-embed
 		 *
 		 * @param array $terms The term names corresponding to the block in the catalog
 		 * @param array $block The block data
@@ -389,20 +394,21 @@ class CatalogBuilder {
 		/**
 		 * Filters the term variations for a given block.
 		 *
-		 * @param array $block The block data
+		 * @param array $variations The term variations.
+		 * @param array $block      The block data
 		 */
-		$variations = apply_filters( 'block_catalog_block_variations', [], $block );
+		$variations = apply_filters( 'block_catalog_block_variations', array(), $block );
 
-		return [
+		return array(
 			'terms'      => $terms,
 			'variations' => $variations,
-		];
+		);
 	}
 
 	/**
 	 * Finds the label of the block term from its blockName.
 	 *
-	 * @param string $block The block data
+	 * @param array<string, mixed> $block The block data.
 	 * @return string
 	 */
 	public function get_block_label( $block ) {
@@ -412,9 +418,9 @@ class CatalogBuilder {
 
 		$parts       = explode( '/', $name );
 		$namespace   = $parts[0] ?? '';
-		$short_title = $parts[1] ?? ( $namespace ?? __( 'Untitled', 'block-catalog' ) );
+		$short_title = $parts[1] ?? $namespace;
 
-		// if we got here, the block is incorrectly registered, try to guess at the name
+		// if we got here, the block is incorrectly registered, try to guess at the name.
 		if ( $title === $name ) {
 			$title = $this->get_display_title( $short_title );
 		}
@@ -435,7 +441,7 @@ class CatalogBuilder {
 	/**
 	 * Converts phrase to display label.
 	 *
-	 * @param string $title The title string
+	 * @param string $title The title string.
 	 * @return string
 	 */
 	public function get_display_title( $title ) {
@@ -449,7 +455,7 @@ class CatalogBuilder {
 	/**
 	 * Returns the name of the parent term from the full block name.
 	 *
-	 * @param string $name The full block name
+	 * @param string $name The full block name.
 	 * @return string
 	 */
 	public function get_block_parent_name( $name ) {
@@ -467,7 +473,7 @@ class CatalogBuilder {
 		/**
 		 * Filters the namespace label shown on the parent block term.
 		 *
-		 * eg:- core/embed => Core
+		 * Example: core/embed => Core
 		 *
 		 * @param string $label The block namespace label
 		 * @param string $name The full block name
@@ -479,7 +485,7 @@ class CatalogBuilder {
 	/**
 	 * Returns the parent term id of the specified term.
 	 *
-	 * @param string $name The full block name
+	 * @param string $name The full block name.
 	 * @return int|false
 	 */
 	public function get_block_parent_term( $name ) {
@@ -496,7 +502,7 @@ class CatalogBuilder {
 			return intval( $result->term_id );
 		}
 
-		$result = wp_insert_term( $name, BLOCK_CATALOG_TAXONOMY, [] );
+		$result = wp_insert_term( $name, BLOCK_CATALOG_TAXONOMY, array() );
 
 		if ( ! is_wp_error( $result ) ) {
 			return intval( $result['term_id'] );
@@ -508,7 +514,7 @@ class CatalogBuilder {
 	/**
 	 * Returns the parent variation term or false if absent.
 	 *
-	 * @param string $name The parent block name
+	 * @param string $name The parent block name.
 	 * @return int|false
 	 */
 	public function get_variation_parent_term( $name ) {
@@ -528,7 +534,7 @@ class CatalogBuilder {
 	/**
 	 * Checks if block is a classic editor block
 	 *
-	 * @param array $block The block data
+	 * @param array<string, mixed> $block The block data.
 	 * @return boolean
 	 */
 	public function is_classic_editor_block( $block ) {
@@ -536,7 +542,7 @@ class CatalogBuilder {
 			return false;
 		}
 
-		// if block has a name, it's not a classic editor block
+		// if block has a name, it's not a classic editor block.
 		if ( ! is_null( $block['blockName'] ) ) {
 			return false;
 		}
@@ -550,7 +556,7 @@ class CatalogBuilder {
 			return false;
 		}
 
-		// if inner_html has any of the allowed tags, it's a classic editor block
+		// if inner_html has any of the allowed tags, it's a classic editor block.
 		foreach ( $allowed_tags as $tag ) {
 			if ( strpos( $inner_html, "<{$tag}" ) !== false ) {
 				return true;
